@@ -1,0 +1,102 @@
+==============================================================================
+A.  B1 equiangular criterion: pi uniform, <v_q,v_r>_pi = -1/(K-1) (q!=r)
+    Q = (1-1/G) K/((K-1)|A|) sum_q mu_q sigma_q (mu_q - 1/K)
+    max relative deviation, 300 random equiangular pools (K=|A|=2..6): 4.0e-51
+    K=2 antipodal, sigma=(3,10), mu=(2/5,3/5), G=3:
+      direct Q                     = 0.32
+      B1 formula                   = 0.32
+      defect law 11.6, m=1/2      = 0.32
+    K=3, 120 deg, sigma=(0.8165, 0.8165, 8.1650), mu=(1/2,3/10,1/5), G=3:
+      Q_pop                        = -0.0526186685487
+      (1-1/G)K/((K-1)|A|) * sum    = -0.0526186685487
+      sum_q mu_q sigma_q (mu_q-1/K)= -0.157856005646   (= -0.58 exactly, i.e. Q = -29/100 (1-1/G)
+      on the sigma=(3,3,30) scale (x3.6742346): Q = -0.29 (1-1/G) = -0.1933333333
+==============================================================================
+B.  B2 per-path identity.  General pi:
+      <g_q, Pi r_q> = (w_q/G)[ sum_i pi_{a_i} x_i^2 - (sum_i x_i)(sum_i pi_{a_i} x_i)/G ]
+    For UNIFORM pi this is w_q s_q^2/|A| >= 0.  For non-uniform pi it CAN be < 0.
+    max |lhs - rhs| over 2000 random paths = 1.2e-50 ;  worst lhs = -0.346209
+    (the negative value above is attained for pi=['1/2', '1/12', '5/12'], r=['0', '1', '-5'], group=[1, 0, 0], G=3, delta=1/100)
+    explicit counterexample: pi=(8,9,1,1)/19, r=(-4,5,4,-5), group=(3,0), G=2, delta=0
+      g = ['0.5', '0.0', '0.0', '-0.5']   Pi r = ['-1.95014', '2.06925', '0.177285', '-0.296399']   <g,Pi r> = -0.8268698061  < 0
+    exact finite-G table, 120 deg example, delta=0 (sample std):
+      G   dJ/dH (our scale)   x3.6742 (sigma=(3,3,30) scale)   cos_pi
+      2  -0.042962962963   -0.1578560056   -0.681081518836
+      3  -0.0580454261175   -0.2132725138   -0.681081518836
+      4  -0.0647325786309   -0.2378426811   -0.681081518836
+      6  -0.0703712344306   -0.2585604254   -0.681081518836
+      8  -0.072783318388   -0.2674229878   -0.681081518836
+     10  -0.0741253720823   -0.2723540079   -0.681081518836
+     16  -0.0760206265222   -0.2793176174   -0.681081518836
+     32  -0.0775091548484   -0.2847868197   -0.681081518836
+    cos_pi = -0.6810815188 for every G: E[g_q] = k_G v_q exactly (Thm 15.2).
+      G= 3: k_G = <g_1,v_1>_pi = 0.08171360683 > 0
+      G=10: k_G = <g_1,v_1>_pi = 0.1043501946 > 0
+==============================================================================
+C.  B3 blow-up: sigma_q = sqrt(eps) s_q(y) + O(eps^{3/2}); reduced flow
+    eps=1e-2 : sigma_q/(sqrt(eps) s_q(y)) = ['0.998856489', '0.9956411024', '0.9961353895']   -> 1
+    eps=1e-4 : sigma_q/(sqrt(eps) s_q(y)) = ['0.9999885714', '0.9999565051', '0.9999614278']   -> 1
+    eps=1e-6 : sigma_q/(sqrt(eps) s_q(y)) = ['0.9999998857', '0.9999995651', '0.9999996143']   -> 1
+    eps=1e-8 : sigma_q/(sqrt(eps) s_q(y)) = ['0.9999999989', '0.9999999957', '0.9999999961']   -> 1
+    reduced flow vs the full ODE (eps0=1e-6, y=(0.4,0.6)):
+      dy1/dtau     : numeric +0.095410 | ours +0.095409 | replicator (sage) -0.186937
+      dlog eps/dtau: numeric -0.217229 | ours -0.217239 | -<y,h> (sage) -0.118323
+      dy1/dtau     : numeric +0.095412 | ours +0.095411 | replicator (sage) -0.186940
+      dlog eps/dtau: numeric -0.217210 | ours -0.217220 | -<y,h> (sage) -0.118316
+    120 deg counterexample of proof/11 section 11.5 (vertex e_0, worst action):
+      y1     f(y1)        Lambda(y)
+      0.05  +0.016079   +0.713126
+      0.15  +0.030927   +0.576033
+      0.25  +0.031977   +0.470947
+      0.35  +0.026074   +0.386499
+      0.45  +0.017487   +0.316039
+      0.55  +0.009024   +0.255081
+      0.65  +0.002496   +0.200111
+      0.75  -0.001111   +0.147862
+      0.85  -0.001698   +0.094596
+      0.95  -0.000408   +0.034949
+      interior rest point y1* = 0.708577796691 ,  Lambda(y*) = 0.169394217627 > 0
+      interval certificate: 394/399 boxes of width 1/400 certified, 200/200 after refining the box containing y*
+      (135 coarse boxes certified positive, 259 negative; f'(y*) = -0.033408699)
+      min over the grid of Lambda = 0.007386131
+==============================================================================
+D.  B4 safety cone:  S = (D_s M + M D_s)/2,   S >= 0  <=>  M - D_t M D_t >= 0
+    2000 random PSD Grams with unit diagonal, sigma in [10^-1.5,10^1.5]:
+      inertia mismatch S vs M-D_t M D_t : 0
+      spectral certificate violated     : 0.0e+00
+      Gershgorin certificate violated   : 0.0e+00
+      copositive certificate violated   : 0.0e+00
+    random spherical v_q (iid uniform on S^{d-1}, K=5, sigma in [1,2]):
+      d=  4  P[min eig(S) < 0] = 1.000    (Gershgorin threshold ||M-I|| <= 2sqrt2/3 = 0.943)
+      d=  6  P[min eig(S) < 0] = 0.080    (Gershgorin threshold ||M-I|| <= 2sqrt2/3 = 0.943)
+      d=  8  P[min eig(S) < 0] = 0.007    (Gershgorin threshold ||M-I|| <= 2sqrt2/3 = 0.943)
+      d= 12  P[min eig(S) < 0] = 0.000    (Gershgorin threshold ||M-I|| <= 2sqrt2/3 = 0.943)
+      d= 16  P[min eig(S) < 0] = 0.000    (Gershgorin threshold ||M-I|| <= 2sqrt2/3 = 0.943)
+      d= 24  P[min eig(S) < 0] = 0.000    (Gershgorin threshold ||M-I|| <= 2sqrt2/3 = 0.943)
+      d= 32  P[min eig(S) < 0] = 0.000    (Gershgorin threshold ||M-I|| <= 2sqrt2/3 = 0.943)
+==============================================================================
+E.  B5 finite-G sign reversal at G=3 (sample std) with population progress > 0
+    pi=(2/3,1/6,1/6), r1=(-2,0,-3), r2=(-3,-5,4), mu=(13/20,7/20), G=3, delta=0
+      sigma      = ['0.8975274679', '2.852873795']
+      grad J     = ['-0.2666666667', '0.03333333333', '0.2333333333']
+      Q_pop      = 0.0277613701758
+      Q_samp     = -0.00847845741468
+      E[g]_samp  = ['-0.02406642828', '0.1025583578', '-0.07849192949']
+      rigorous rational certificate: -0.008478457414679674 <= Q_samp <= -0.008478457414679674  (both < 0: True)
+      certificate denominators have 170 / 172 decimal digits
+      rigorous rational certificate for Q_pop: 0.027761370175836634 <= Q_pop <= 0.027761370175836634  (both > 0: True)
+    bias expansion  E[g_q] = u_q/sigma - Pi(X^3)/(2G sigma^3)
+                            + 3 Pi(X) Var_pi(X^2)/(8 G sigma^5) + O(G^-2)
+      G=  3  exact 0.3002349627 | O(1/G) only 0.3061862178 | +4th moment 0.331701736 | (exact-A3)*G = -0.09440032
+      G=  9  exact 0.3803662579 | O(1/G) only 0.3742275996 | +4th moment 0.3827327723 | (exact-A3)*G = -0.021298629
+      G= 33  exact 0.4011368242 | O(1/G) only 0.3989699202 | +4th moment 0.4012895128 | (exact-A3)*G = -0.0050387247
+      G=129  exact 0.4064584917 | O(1/G) only 0.4058747539 | +4th moment 0.406468138 | (exact-A3)*G = -0.0012443711
+      the last column -> 0, i.e. the 4th-moment term is required; sage's two-term
+      formula has an O(1/G) error equal to 3 Pi(X)Var(X^2)/(8G sigma^5).
+==============================================================================
+F.  A3 exponent: 8.5al family has ||E[g]|| = Theta(Delta), progress = Theta(Delta^2)
+      Delta   ||E[g]||_pi   progress       progress/||E||^2   progress/Delta^2
+      0.1   0.00830228   0.0012438   18.044888   0.12437965
+      0.01   0.000833302   1.24994e-5   18.00045   0.12499375
+      0.001   8.33333e-5   1.25e-7   18.000004   0.12499994
+      0.0001   8.33333e-6   1.25e-9   18.0   0.125

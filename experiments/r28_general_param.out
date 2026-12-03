@@ -1,0 +1,59 @@
+
+==============================================================================
+S1: Theorem 21.1 (General-Param Sign Law & PSD Safety Equivalence)
+==============================================================================
+Sympy symbolic identity Jdot == kap * mu^T D_sigma M^P mu: residual = 0 [PASS]
+200 random (d=5, K=4, distinct |A_q|, PSD P) trials max |lhs - rhs| = 1.776e-15 [PASS]
+1000 random trials PSD equivalence S^P >= 0 <=> M_hat^P - D_t M_hat^P D_t >= 0: 1000/1000 [PASS]
+
+==============================================================================
+S2: Theorem 21.2(b)-(c) (Pure Binary {0,1} RLVR Collapse & Finite-G)
+==============================================================================
+Sympy d/dtheta log(sigma1/sigma2) formula verified: residual = 0 [PASS]
+
+--- Case A (b=4, mu=(0.9, 0.1)): mu2/mu1 = 0.111111 in (e^-b=0.018316, e^-b/2=0.135335] ---
+True optimum: theta*_J = 3.57333712, J* = 0.93594119 (> mu1=0.9000), p1* = 0.972704, p2* = 0.605077
+  ODE t=  20.0: theta=  4.6432, p1=0.990465, p2=0.344525, J=0.92587093, Q=-4.922e-04
+  ODE t= 100.0: theta=  6.0541, p1=0.997657, p2=0.113638, J=0.90925540, Q=-8.209e-05
+  ODE t= 400.0: theta=  7.6840, p1=0.999540, p2=0.024506, J=0.90203671, Q=-6.634e-06
+  ODE t=4000.0: theta= 11.4378, p1=0.999989, p2=0.000588, J=0.90004912, Q=-2.278e-08
+  Finite-G Sample-Std Fixed Points (exact 2^G binomial E[sqrt(phat*(1-phat))]):
+    G= 4: theta*_S= 3.62585 (> theta*_J=3.57334), p2(theta*_S)=0.592461, J(theta*_S)=0.93590385, J_drop=0.000037
+    G= 8: theta*_S= 3.87133 (> theta*_J=3.57334), p2(theta*_S)=0.532122, J(theta*_S)=0.93484727, J_drop=0.001094
+    G=16: theta*_S= 4.19957 (> theta*_J=3.57334), p2(theta*_S)=0.450272, J(theta*_S)=0.93172494, J_drop=0.004216
+    G=32: theta*_S= 4.55869 (> theta*_J=3.57334), p2(theta*_S)=0.363851, J(theta*_S)=0.92705466, J_drop=0.008887
+    G=64: theta*_S= 4.94747 (> theta*_J=3.57334), p2(theta*_S)=0.279395, J(theta*_S)=0.92159330, J_drop=0.014348
+
+--- Case B (b=6, mu=(0.96, 0.04)): mu2/mu1 = 0.041667 in (e^-b=0.002479, e^-b/2=0.049787] ---
+True optimum: theta*_J = 4.85840152, J* = 0.98292396 (> mu1=0.9600), p1* = 0.992297, p2* = 0.757973
+  ODE t=  20.0: theta=  5.7038, p1=0.996678, p2=0.573524, J=0.97975150, Q=-2.049e-04
+  ODE t= 100.0: theta=  7.0241, p1=0.999111, p2=0.264238, J=0.96971569, Q=-6.652e-05
+  ODE t= 400.0: theta=  8.4577, p1=0.999788, p2=0.078879, J=0.96295143, Q=-7.571e-06
+  ODE t=4000.0: theta= 11.6292, p1=0.999991, p2=0.003578, J=0.96013459, Q=-5.581e-08
+  Finite-G Sample-Std Fixed Points (exact 2^G binomial E[sqrt(phat*(1-phat))]):
+    G= 4: theta*_S= 4.89138 (> theta*_J=4.85840), p2(theta*_S)=0.751871, J(theta*_S)=0.98291802, J_drop=0.000006
+    G= 8: theta*_S= 5.04714 (> theta*_J=4.85840), p2(theta*_S)=0.721690, J(theta*_S)=0.98273643, J_drop=0.000188
+    G=16: theta*_S= 5.29640 (> theta*_J=4.85840), p2(theta*_S)=0.668987, J(theta*_S)=0.98197420, J_drop=0.000950
+    G=32: theta*_S= 5.58772 (> theta*_J=4.85840), p2(theta*_S)=0.601635, J(theta*_S)=0.98048499, J_drop=0.002439
+    G=64: theta*_S= 5.89891 (> theta*_J=4.85840), p2(theta*_S)=0.525252, J(theta*_S)=0.97838453, J_drop=0.004539
+
+==============================================================================
+S3: Theorem 21.2(d) (K=3, d=2 Pure Binary {0,1} Open-Set Anti-Learning)
+==============================================================================
+mu = [0.61, 0.366, 0.024], b = [6.0, 6.0, 0.0], G = 8
+At theta=0: p = [0.997527, 0.997527, 0.5], sigma = [0.049664, 0.049664, 0.5]
+grad_J = [-0.0019468, -0.00441435], E[g] = [0.0133057, 0.00468077]
+Q(0) = -4.65661068e-05, cos = -0.684285, angle = 133.18 deg
+500 random perturbations in L_inf ball (dtheta<=0.02, db<=0.02, dmu<=0.002): max Q = -4.43334737e-05 < 0 [PASS]
+After 20 steps (t=1.0): theta = [0.01322, 0.00469], J(0)=0.985587 -> J(1)=0.985540 (Delta J = -0.000047), Q(1) = -4.654792e-05
+
+==============================================================================
+S4: Theorem 21.3 (Distinct-Policy Multi-Action Linear Softmax, d=4, K=3)
+==============================================================================
+Pairwise policy distances at theta=0: d01=0.1821, d02=0.2233, d12=0.1420 (all distinct)
+At theta=0: J(0)=-0.250636, Q(0)=-0.147632, cos=-0.358062, angle=110.98 deg
+Non-conservativeness ||DF(0) - DF(0)^T||_F = 0.090651 > 0 [PASS]
+GRPO ODE at t=100: J_GRPO = -5.291680 (dropped from J(0)=-0.250636), pi_q[0] = [0.996, 0.9883, 0.9823]
+True PG  at t=100: J_PG   = 6.242535, pi_q[2] = [0.9936, 0.9984, 0.9991]
+
+ALL R28 CHECKS PASSED (exit 0).

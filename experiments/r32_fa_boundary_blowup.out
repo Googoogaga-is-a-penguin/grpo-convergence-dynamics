@@ -1,0 +1,51 @@
+
+==============================================================================
+S1: Theorem 25.1 (Smooth FA Coupled Blow-Up ODE & Tabular Reduction)
+==============================================================================
+Sympy Thm 25.1 tabular reduction (Lambda & transverse Phi): residual = 0 [PASS]
+  Nonlinear quadratic-logit FA boundary expansion across eps_max:
+    R=4.0: eps_max=8.373e-04, sig_rel_err=3.683e-04, deps_rel_err=1.210e-03, dy_err=3.191e-06
+    R=6.5: eps_max=3.807e-06, sig_rel_err=1.674e-06, deps_rel_err=5.503e-06, dy_err=1.004e-09
+    R=9.0: eps_max=1.434e-08, sig_rel_err=6.307e-09, deps_rel_err=2.073e-08, dy_err=2.379e-13
+
+==============================================================================
+S2: Theorem 25.2 (Heterogeneous-Margin Spectrum, Cone & Destabilization)
+==============================================================================
+  1D unequal margin (gamma2/gamma1=2, b2=0.3, t=60000):
+    Lambda_ray=0.612500, t^2*eps1=10.642629 vs 4/Lam^2=10.662224 (rel_err=1.838e-03)
+    t^4*eps2=83.909183 vs e^-b2*(4/Lam^2)^2=84.218454 (rel_err=3.672e-03) [PASS]
+  2D aligned cone (t=200000, cos(theta,v*)=0.992562, 2*gam2/gam1=3.2414):
+    t^2*eps1=24.125842 vs 24.266544, t^(2g2/g1)*eps2=14.732819 vs 14.872323 [PASS]
+  Ray destabilization witness: <psi2,psi1>=-0.50 < 0 => d(eps_2)/dt=+4.932336e-09 > 0 [PASS]
+
+==============================================================================
+S3: Theorem 25.3 (Structural Blindness of Positivity vs Sample-Std)
+==============================================================================
+  Case [Suboptimal e_0 with Q^P/||gJ||_P^2 -> +inf]:
+    Action mean rewards J(e_a) = [  0.5   1.5 -10. ] (e_0 vs max=1.50)
+    eps_max=2.308e-02: Q_pop/||gJ||^2=+8.1736e-01 (x sqrt(eps)=+0.124161), Q_samp(G=4)/||gJ||^2=+0.182590
+    eps_max=2.623e-04: Q_pop/||gJ||^2=+7.6670e+00 (x sqrt(eps)=+0.124180), Q_samp(G=4)/||gJ||^2=+0.184153
+    eps_max=2.915e-06: Q_pop/||gJ||^2=+7.2733e+01 (x sqrt(eps)=+0.124180), Q_samp(G=4)/||gJ||^2=+0.184171
+    eps_max=3.238e-08: Q_pop/||gJ||^2=+6.9007e+02 (x sqrt(eps)=+0.124180)
+  Case [Anti-learning e_0 with Q^P/||gJ||_P^2 -> -inf]:
+    Action mean rewards J(e_a) = [-1.5 -0.2  1.7] (e_0 vs max=1.70)
+    eps_max=2.308e-02: Q_pop/||gJ||^2=-5.1975e-01 (x sqrt(eps)=-0.078952), Q_samp(G=4)/||gJ||^2=-0.168992
+    eps_max=2.623e-04: Q_pop/||gJ||^2=-4.8254e+00 (x sqrt(eps)=-0.078155), Q_samp(G=4)/||gJ||^2=-0.170185
+    eps_max=2.915e-06: Q_pop/||gJ||^2=-4.5771e+01 (x sqrt(eps)=-0.078146), Q_samp(G=4)/||gJ||^2=-0.170198
+    eps_max=3.238e-08: Q_pop/||gJ||^2=-4.3426e+02 (x sqrt(eps)=-0.078146)
+  Verified Q^P/||gJ||_P^2 ~ +/- eps_max^{-1/2} vs sample-std O(1) [PASS]
+
+==============================================================================
+S4: Theorem 25.4 (State-Tied Sequences: Fisher, General Off-Path, H^2 Speedup & Interference)
+==============================================================================
+  4a. State-Tied Fisher Martingale Decomp (H=3, V=3, d=4): ||F_seq - sum E[F_h]||_F = 7.103e-16 [PASS]
+  4b. General outcome-reward boundary grad_J (with vs without off-path grad_theta Q):
+    R=4.0 (eps_max=9.712e-04): rel_err(with gradQ)=2.315e-03, rel_err(no gradQ)=2.561e-02
+    R=6.0 (eps_max=2.741e-05): rel_err(with gradQ)=5.782e-05, rel_err(no gradQ)=2.700e-02
+    R=8.0 (eps_max=8.050e-07): rel_err(with gradQ)=1.550e-06, rel_err(no gradQ)=2.838e-02
+  4c(i). Exact-match constructive state-tying (H^2 speedup over untied Prefix-Tabular):
+    H=2 (t=2000): t^2*eps_tied=2.5946 (pred 2.6122), t^2*eps_untied=10.3084 (pred 10.4490), ratio=3.9730 vs H^2=4 [PASS]
+    H=3 (t=2000): t^2*eps_tied=1.7320 (pred 1.7415), t^2*eps_untied=15.4192 (pred 15.6735), ratio=8.9025 vs H^2=9 [PASS]
+  4c(ii). Destructive cross-depth tying: C11=1.0, C12=-0.5, eps2/eps1=27.26 > 2.0 => d(eps_1)/dt=+1.022132e-03 > 0 [PASS]
+
+ALL R32 CHECKS PASSED (exit 0).

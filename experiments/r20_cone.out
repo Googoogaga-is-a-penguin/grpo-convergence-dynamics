@@ -1,0 +1,41 @@
+==============================================================================
+A.  the exact identity for  d/dt ln(pi_a/pi_b)   (sympy, symbols = pi_c)
+    d/dt ln(pi_a/pi_b) - kappa_G[mu_a u_a/w_a - mu_b u_b/w_b - S(pi_a-pi_b)] = 0
+    ... minus the R-form                                       = 0
+
+B.  R^2 on the face  mu_a pi_a = mu_b pi_b  (i.e. pi_a = r pi_b)
+    R^2 - r(1-r pi_b)/(1-pi_b) = 0
+    1 - R^2  = (r - 1)*(p_b*r + p_b - 1)  / (1-pi_b)
+    1 - R^2 - (1-r)[1-(1+r)pi_b]/(1-pi_b) = 0
+------------------------------------------------------------------------------
+C.  face grid: are all three nonnegativities + the derivative >= 0 ?
+    checks: R-formula mismatches 0 ; R>1 0 ; (1+r)pi_b>1 0 ; bracket-order fails 0
+    min over the grid of d/dt ln(pi_a/pi_b) = +2.850e-06  (need >= 0)
+------------------------------------------------------------------------------
+D.  sharpness: mu_a < mu_b  ==>  the cone is NOT invariant (exact rational)
+    mu_a*pi_a = 7/80 , mu_b*pi_b = 7/80  (face),  mu_2*pi_2 = 69/800
+    mu_a = 7/20 < mu_b = 1/2  -> outside sage's hypothesis
+    r = mu_b/mu_a = 10/7 > 1  -> the step r<=1 fails
+    d/dt ln(pi_a/pi_b) = -0.049148483690  (<0  => flow leaves the cone)
+------------------------------------------------------------------------------
+E.  interior equilibria of the one-hot ORIGINAL flow
+    F = 0  <=>  all Phi_c equal  <=>  pi_c(1-pi_c) = mu_c^2/lam^2  for all c
+    pools with mu_a^2 > sum_{b!=a} mu_b^2 : 1619 ; of these with an interior equilibrium: 0
+    control pool mu=(0.4,0.35,0.25) [quad fails]: 1 interior equilibria
+       pi = [0.733333 0.183333 0.083333]   mu_c^2/(pi_c(1-pi_c)) all equal? [0.81818182 0.81818182 0.81818182]
+       and  mu_c^2 < sum_{b!=c} mu_b^2  for all c ?  True
+
+E2.  the key inequality  2*pi_c(1-pi_c) < sum_d pi_d(1-pi_d)  on int(Delta)
+    min over 20000 random pi (|A|=3..8) of  sum_d pi_d(1-pi_d) - 2 pi_c(1-pi_c) = +8.712e-06  (need > 0)
+------------------------------------------------------------------------------
+F.  where do cone trajectories go?
+    mu=[0.5 0.3 0.2]          init=[0.4  0.35 0.25]       cone=1 quad ok            limit=[0.97479 0.01543 0.00977]
+    mu=[0.5 0.3 0.2]          init=[0.34 0.33 0.33]       cone=1 quad ok            limit=[0.97474 0.01538 0.00988]
+    mu=[0.45 0.3  0.25]       init=[0.4 0.3 0.3]          cone=1 quad ok            limit=[0.9572  0.02437 0.01843]
+    mu=[0.4 0.2 0.2 0.2]      init=[0.28 0.24 0.24 0.24]  cone=1 quad ok            limit=[0.95158 0.01614 0.01614 0.01614]
+    mu=[0.6  0.15 0.15 0.1 ]  init=[0.294 0.235 0.235 0.235] cone=1 quad ok, 5 actions limit=[0.98564 0.00503 0.00503 0.00429]
+    mu=[0.4  0.35 0.25]       init=[0.4 0.3 0.3]          cone=1 quad FAILS         limit=[0.73164 0.18451 0.08385]
+    mu=[0.3 0.3 0.2 0.2]      init=[0.28 0.26 0.23 0.23]  cone=1 quad FAILS         limit=[0.38102 0.38102 0.11898 0.11898]
+    mu=[0.333 0.333 0.333]    init=[0.4 0.3 0.3]          cone=1 quad FAILS (uniform) limit=[0.33333 0.33333 0.33333]
+==============================================================================
+  ALL CHECKS PASS

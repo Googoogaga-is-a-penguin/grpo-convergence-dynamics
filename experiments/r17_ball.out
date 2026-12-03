@@ -1,0 +1,23 @@
+==============================================================================
+R17b  M6-1 : explicit ball around the 120-degree pool
+------------------------------------------------------------------------------
+A. margins at P0:
+   phi(y*)    = [0.00000000,0.00000000]
+   phi'(y*)   = [-0.03340870,-0.03340870]
+   Lambda(y*) = [0.16939422,0.16939422]
+   Psi_0(y*)  = [-0.31400643,-0.31400643]
+   margins: gamma0=0.033409  Lambda0=0.169394  -Psi0=0.314006
+
+B. explicit radius (mean-value / interval bounds)
+   eta=0.01     gamma=0.0070 A1=0.0175 drift=2.51e-02 | Ly=0.68 Lr=0.29| Lambda_min=0.1495  -Psi_min=0.2660
+   eta=0.005    gamma=0.0142 A1=0.0173 drift=6.08e-03 | Ly=0.62 Lr=0.28| Lambda_min=0.1642  -Psi_min=0.3020
+   => certified eta for (ii)+(iii) : 1/200
+
+C. (i) 'no interior zero' on the ball : certified ELSEWHERE (see below)
+   min over 120 pools (eta=0.02) of the grid residual : 1.414e-02
+   NOTE (round 26+): (i) is NOT certified in this script any more.
+        The certificate is experiments/r19_equilibrium_cert.py: no interior
+        equilibrium for EVERY pool in the ball (Xi >= 7.1568e7).  What stays
+        numerical here is only the sanity grid above.
+==============================================================================
+A margins ; B certified radius 1/200 ; C (i) certified in r19_equilibrium_cert.py

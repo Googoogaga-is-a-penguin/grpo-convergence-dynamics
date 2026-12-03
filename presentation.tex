@@ -1,0 +1,315 @@
+\documentclass[11pt,a4paper,UTF8,fontset=fandol]{ctexart}
+
+\usepackage[margin=2.2cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,parsep=1pt,topsep=4pt}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=teal!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={GRPO（per-prompt 标准差归一化）收敛性的理论剖析},
+  pdfauthor={GRPO Theory Report}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small GRPO 收敛性理论汇报稿}
+\fancyhead[R]{\small 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtcolorbox{keypoint}[1][核心直觉]{
+  colback=blue!4!white,
+  colframe=blue!50!black,
+  fonttitle=\bfseries,
+  title=#1,
+  arc=2pt,
+  boxrule=0.6pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt
+}
+
+\newtcolorbox{roadmap}[1][证明路线图]{
+  colback=teal!4!white,
+  colframe=teal!55!black,
+  fonttitle=\bfseries,
+  title=#1,
+  arc=2pt,
+  boxrule=0.6pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt
+}
+
+\title{\textbf{GRPO（Per-Prompt 标准差归一化）收敛性的理论剖析}\\
+\large 汇报讲义：形式化定义、四大核心发现与证明路线图}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{1em}
+\hrule
+\vspace{1em}
+
+%======================================================================
+\section{问题设定与 GRPO 形式化定义}
+%======================================================================
+
+\subsection{环境、策略与真实优化目标}
+考虑如下强化学习（RLVR / Bandit 与序列推广）设定：
+\begin{itemize}
+  \item \textbf{Prompt 池与混合权重}：题库共有 $K$ 个 prompt，第 $q \in \{1,\dots,K\}$ 个 prompt 的采样概率（权重）为 $\mu_q > 0$，满足 $\sum_{q=1}^K \mu_q = 1$。
+  \item \textbf{动作与奖励}：动作空间为 $\mathcal{A}$（如离散动作 $\{0,\dots,A-1\}$ 或生成回复空间）；对第 $q$ 个 prompt，采取动作 $a \in \mathcal{A}$ 获得的标量奖励为 $r_q(a) \in \mathbb{R}$。
+  \item \textbf{策略参数化}：参数为 $\theta \in \mathbb{R}^d$ 的条件策略 $\pi_\theta(\cdot \mid q)$。在最基础的共享 Tabular Softmax 模型中，所有 prompt 共用同一套 logits $\theta \in \mathbb{R}^A$，即 $\pi_\theta(a) = \frac{e^{\theta_a}}{\sum_{b \in \mathcal{A}} e^{\theta_b}}$；在一般函数逼近（FA）下则为平滑参数化策略 $\pi_\theta(\cdot \mid q)$。
+  \item \textbf{真实优化目标（期望总分）}：单题期望回报为 $J_q(\theta) = \mathbb{E}_{a \sim \pi_\theta(\cdot \mid q)}[r_q(a)]$，整体训练的真实目标函数是所有题的加权平均分：
+  \[
+    J(\theta) = \sum_{q=1}^K \mu_q J_q(\theta).
+  \]
+\end{itemize}
+
+\subsection{理想梯度 $\nabla J$ 与 GRPO 的实际更新 $\hat{g}$}
+由经典策略梯度定理（REINFORCE 恒等式），真实目标函数 $J(\theta)$ 的精确梯度为
+\[
+  \nabla_\theta J(\theta) = \sum_{q=1}^K \mu_q \nabla_\theta J_q(\theta), \qquad
+  \nabla_\theta J_q(\theta) = \mathbb{E}_{a \sim \pi_\theta(\cdot \mid q)}\!\Big[\big(r_q(a) - \bar{r}_q\big)\,\nabla_\theta \log \pi_\theta(a \mid q)\Big],
+\]
+其中 $\bar{r}_q = J_q(\theta)$ 为当前策略在该题上的平均分。沿着 $\nabla_\theta J(\theta)$ 走，总分 $J$ 必然上升。
+
+在实际运行 GRPO 时，无法对整个动作空间求期望，因此每一步 $n$ 对每个 prompt $q$ 执行如下操作：
+\begin{enumerate}
+  \item \textbf{组内采样（Group Rollout）}：独立同分布地采样 $G \ge 2$ 个动作（回复）
+  \[
+    a_{q,1}, \dots, a_{q,G} \stackrel{\text{i.i.d.}}{\sim} \pi_{\theta_n}(\cdot \mid q),
+  \]
+  并得到对应的奖励 $R_{q,i} = r_q(a_{q,i})$。
+  \item \textbf{组内均值与标准差}：计算这 $G$ 个样本的组内均值与样本标准差：
+  \[
+    \bar{R}_q = \frac{1}{G}\sum_{i=1}^G R_{q,i}, \qquad
+    s_q = \sqrt{\frac{1}{G}\sum_{i=1}^G (R_{q,i} - \bar{R}_q)^2}.
+  \]
+  （作为理论对照，若已知真实分布下的标准差，则记为总体标准差 $\sigma_q = \mathrm{sd}_{\pi_{\theta_n}}(r_q)$。）
+  \item \textbf{构造归一化梯度估计量}：引入权重因子 $w_q$（当 $s_q = 0$ 时梯度置零），单题更新为
+  \[
+    \hat{g}_q = w_q \cdot \frac{1}{G}\sum_{i=1}^G (R_{q,i} - \bar{R}_q)\,\nabla_\theta \log \pi_{\theta_n}(a_{q,i} \mid q),
+  \]
+  汇总所有题后按学习率 $\eta > 0$ 更新参数：
+  \[
+    \hat{g} = \sum_{q=1}^K \mu_q \hat{g}_q, \qquad \theta_{n+1} = \theta_n + \eta\,\hat{g}.
+  \]
+\end{enumerate}
+
+不同算法变体的区别完全在于分母权重 $w_q$ 的取法：
+\begin{center}
+\small
+\begin{tabular}{@{}p{4.6cm}p{3.6cm}p{6.5cm}@{}}
+\toprule
+算法名称 & 权重 $w_q$ & 核心特征 \\
+\midrule
+\textbf{Standard GRPO (Sample std)} & $w_q = 1/s_q$（或 $1/(s_q+\delta)$） & 真实运行算法；每题各自用组内样本标准差 \\
+\textbf{Population GRPO (理想模型)} & $w_q = 1/\sigma_q$ & 理论理想化模型；用真实分布总体标准差 \\
+\textbf{Dr.\ GRPO (无标准差归一化)} & $w_q = 1$ & 只减组内均值，不除标准差（无偏于 $\nabla J$） \\
+\textbf{Global-Std (如 REINFORCE++)} & $w_q = 1/s_{\mathrm{glob}}$ & 所有题共用同一个全局合并标准差 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{为什么“1 道题”和“多道题”有本质区别？}
+一个很自然的疑问是：\emph{如果把 $K$ 道题绑成一道“超级大题”（动作空间取笛卡尔积 $(a_1,\dots,a_K)$，奖励取加权和 $\sum_q \mu_q r_q(a_q)$），不就变成 $K=1$ 的单题了吗？}
+
+\begin{keypoint}[本质区别：分母有 1 个还是 $K$ 个]
+  \begin{itemize}
+    \item \textbf{绑成 1 道大题}：整个组只算出\textbf{唯一一个共同的总标准差} $\sigma_{\text{总}}$。各题梯度先相加再除以同一个 $\sigma_{\text{总}}$，方向严格平行于 $\nabla J$（等价于 Global-Std），绝不会跑偏。
+    \item \textbf{真正的 GRPO（多道题）}：模型一次只看一道题 $q$，各自算出不同的 $\sigma_q$，\textbf{先各自除以不同的分母，再把向量加起来}：
+    \[
+      \mathbb{E}[\hat{g}] = \left(1 - \frac{1}{G}\right) \sum_{q=1}^K \mu_q \frac{\nabla_\theta J_q(\theta)}{\sigma_q(\theta)} \quad \text{vs.} \quad \nabla_\theta J(\theta) = \sum_{q=1}^K \mu_q \nabla_\theta J_q(\theta).
+    \]
+    只要各题的 $\sigma_q$ 不相等，拉伸比例不同，合起来的期望更新方向 $\mathbb{E}[\hat{g}]$ 就不再指向 $\nabla_\theta J(\theta)$。
+  \end{itemize}
+\end{keypoint}
+
+\subsection{已有文献为何声称收敛？本研究切入什么空白？}
+此前证明 GRPO 收敛或加速的理论工作，几乎都依赖两类强假设之一：
+\begin{enumerate}
+  \item \textbf{单题设定（$K=1$）}：只有 1 道二值题时，不存在分母差异，期望流甚至等价于最大化代理势函数 $2\arcsin\sqrt{p}$，属于良性保守场；
+  \item \textbf{跨题梯度正交假设}（如 *Why GRPO Needs Normalization*）：显式假设不同 prompt 的梯度互相正交（互不干涉），从而直接消除了跨题拉扯。
+\end{enumerate}
+\textbf{本文的核心问题}：拿掉“单题”与“跨题正交”的理想假设，当多道题共享模型参数并存在方向干扰时，per-prompt 标准差归一化在\textbf{优化动力学、边界几何、有限样本随机过程与信息论效率}上究竟会付出什么代价？
+
+%======================================================================
+\section{核心发现一：符号律、非保守反学习与二值大 $G$ 坍缩}
+%======================================================================
+
+\subsection{进度恒等式与符号律二次型}
+先看理想总体标准差 $w_q = 1/\sigma_q$。令每道题归一化后的方向向量为
+\[
+  u_q(\theta) := \frac{\nabla_\theta J_q(\theta)}{\sigma_q(\theta)}.
+\]
+沿着期望 ODE $\dot{\theta} = \mathbb{E}[\hat{g}]$ 演化时，真实总回报 $J$ 的瞬时变化率等于真实梯度与期望更新的内积，记为 $Q(\theta)$：
+\[
+  \frac{\mathrm{d}J}{\mathrm{d}t} = \big\langle \nabla_\theta J(\theta),\; \mathbb{E}[\hat{g}] \big\rangle
+  = \left(1 - \frac{1}{G}\right) \sum_{q=1}^K \sum_{r=1}^K \mu_q \mu_r \sigma_q \langle u_q, u_r \rangle
+  = \left(1 - \frac{1}{G}\right) \mu^\top D_\sigma M \mu =: Q(\theta),
+\]
+其中 $D_\sigma = \mathrm{diag}(\sigma_1,\dots,\sigma_K)$，$M_{qr} = \langle u_q, u_r \rangle$ 为方向相关性矩阵（Gram 矩阵）。
+
+虽然 $M$ 本身对称半正定，但左乘一个对角元不相等的 $D_\sigma$ 后，\textbf{$D_\sigma M$ 一般不再对称，也不再半正定！}由此直接得出：
+\begin{itemize}
+  \item \textbf{等尺度时无病}：若 $\sigma_q \equiv \sigma$，则 $Q = (1-\frac{1}{G})\sigma \|\sum_q \mu_q u_q\|^2 \ge 0$ 恒成立。因此，\textbf{尺度异质是反学习的必要条件}。
+  \item \textbf{尺度异质 $+$ 梯度负相关 $\implies$ 开集反学习}：当 $K=2$ 时可解出显式充要条件（权重与尺度反序且两方向近对径）；当 $K \ge 3$ 时，负集 $\{Q < 0\}$ 在参数与权重 $(\mu, v, \sigma)$ 空间中占据一个\textbf{非空开集}——在这个开区域里，每走一步总回报 $J$ 都会\textbf{严格下降}。
+\end{itemize}
+
+\subsection{非保守性与“普通多任务冲突”的本质区别}
+\begin{keypoint}[为什么不是普通的 Pareto 权衡？]
+  \begin{enumerate}
+    \item \textbf{普通多任务冲突}（如 Dr.\ GRPO）：不同任务往左、往右拉扯时，梯度下降会按 $\mu_q \times \text{分值}$ 拔河——宁可丢掉 1 分的小收益，也要保住 20 分的大收益，\textbf{加权总分 $J$ 始终上涨}。
+    \item \textbf{GRPO 反学习}：除以 $\sigma_q$ 后把各题的分值权重约掉了，拔河的秤被彻底弄歪，导致模型“丢大保小”，\textbf{总分 $J$ 净下降}。
+    \item \textbf{非保守场（无全局目标函数）}：直觉常误以为除以 $\sigma_q$ 只是把目标换成了 $\sum (\mu_q/\sigma_q) J_q$。但事实上 $\sigma_q(\pi)$ 随策略 $\pi$ 实时变化，导致更新向量场\textbf{不存在任何标量势函数}（$\mathrm{d}\beta \neq 0$）。它会形成非保守环流，甚至在没有尺度差的全二值任务中也引发坍缩。
+  \end{enumerate}
+\end{keypoint}
+
+\subsection{一般性主体定理（不局限于特例）}
+第一部分的主体是一套对任意 $K$、任意动作数 $|A|$、任意参数维度 $d$ 成立的一般性结构定理：
+\begin{enumerate}
+  \item \textbf{安全锥充要判据（任意 $K$）}：将对称化矩阵 $S = \frac{1}{2}(D_\sigma M + M D_\sigma)$ 做双曲正余弦合同变换，得到 $S \succeq 0 \iff M - D_t M D_t \succeq 0$（其中 $t_q = \tanh(\xi_q - \bar{\xi})$），给出谱判据、Gershgorin 判据与随机高维方向下反学习概率指数小的界。
+  \item \textbf{任意动作数 $|A| \ge 3$ 的整片吸引盆地}：在一般 one-hot 奖励族上，给出存在吸引坏顶点平衡点的充要条件 $\mu_a^2 > \sum_{b \neq a} \mu_b^2$，并在横截吹起流上构造出\textbf{显式 Lyapunov 函数} $\mathcal{L}(y)$，由此在无需数值拟合的前提下给出整片吸引盆地的闭式半径 $\varepsilon_1(\mu)$（仅依赖单假设 $(H_\Lambda)$，零数值常数）。
+  \item \textbf{纯 $\{0,1\}$ 二值奖励的少数类坍缩锥（任意 $K, d$）与“$G$ 越大越糟”}：即便所有题目都是 0/1 对错二值奖励（完全没有 1 分 vs 20 分的分值差异），只要存在类别不平衡且特征不完全正交，线性 Softmax 策略在有限 $G$ 下存在精确守恒势函数 $\tilde{J}_{G,\delta}^{(S)}$；当最优解落入坍缩上水平锥内时，GRPO 会把少数类压塌至零，并且反直觉的是：\textbf{每组采样数 $G$ 越大，样本越逼近该坏流，少数类按双侧 Poisson $\Theta(1/G)$ 标度坍缩得越彻底}。
+\end{enumerate}
+
+\subsection{全局闭环见证：$120^\circ$ 冲突池无条件收敛到最差动作}
+一般性定理框出了坏顶点的“整片吸引盆地”，但为了彻底回答\emph{“能否靠挑选好的初值绕开坏盆地”}，我们在一个 3 动作、3 prompt 两两夹角 $120^\circ$ 的冲突池（$\sigma=(3,3,30),\,\mu=(\frac{1}{2},\frac{3}{10},\frac{1}{5})$，中心处 $Q=-\frac{29}{100}(1-\frac{1}{G})$）上将全局拓扑彻底证死：\textbf{从策略单纯形内部任意初值出发，轨迹无条件收敛到全局最差动作 $e_0$}，且满足精确多项式速率 $1 - \pi_0(t) \sim 139.400/t^2$。
+
+\begin{roadmap}[主线 1 全局定理的证明路线图]
+  \begin{enumerate}
+    \item \textbf{代数消元排内部点}：将平衡方程 $F=0$ 化为圆锥曲线，用精确\textbf{多项式结式与 Sturm 序列}证明单纯形内部无任何驻点。
+    \item \textbf{拓扑降维逼向边界}：利用二维平面动力系统的指标定理与 \textbf{Poincar\'e--Bendixson 定理}，排除内部周期轨，将所有 $\omega$-极限集压缩至边界。
+    \item \textbf{排边排角与同宿环}：用边界限制流、退化边上的\textbf{边胚（edge germ）}展开及有理区间算术盒证书（100 个有理盒），逐一排除其余边、角点、次优顶点及同宿环，实现全单纯形无死角闭合。
+  \end{enumerate}
+\end{roadmap}
+
+%======================================================================
+\section{核心发现二：边界奇异吹起与传统收敛判据的结构性失明}
+%======================================================================
+
+\subsection{传统收敛判据 $Q \ge c\|\nabla J\|^2$ 是怎么来的？}
+在经典优化理论中，证明算法 $\dot{\theta} = F(\theta)$ 能收敛到驻点（$\|\nabla J\| \to 0$），依赖于对总回报增量的积分控制：
+\[
+  J(T) - J(0) = \int_0^T \frac{\mathrm{d}J}{\mathrm{d}t}\,\mathrm{d}t = \int_0^T Q\,\mathrm{d}t \le J^* - J(0) < \infty.
+\]
+为了从“$Q$ 的积分有限”推出“$\|\nabla J\| \to 0$”，必须要求 $Q$ 能把 $\|\nabla J\|^2$ 压在下面，即经典 Bertsekas \textbf{gradient-related 条件}：
+\[
+  \frac{Q}{\|\nabla J\|^2} \ge c > 0 \qquad (\text{即 } Q \ge c\|\nabla J\|^2).
+\]
+在常规 Softmax 策略梯度（无 $1/\sigma_q$ 归一化）分析中，这正是保证算法不会停在半山腰或次优陷阱的黄金标尺。
+
+\subsection{边界奇异吹起与“结构性失明”}
+然而，当策略接近确定性顶点 $e_a$（剩余错误概率 $\varepsilon := 1 - \pi_a \to 0$）时，GRPO 的分母发生剧烈缩水：
+\begin{itemize}
+  \item 普通梯度（未除 $\sigma_q$）的量级为 $\|\nabla J\| = \Theta(\varepsilon)$，因此分母 $\|\nabla J\|^2 = \Theta(\varepsilon^2)$，经典收敛速率为 $O(1/t)$；
+  \item GRPO 的方差为 $\sigma_q^2 = \Theta(\varepsilon)$，故标准差 $\sigma_q = \Theta(\sqrt{\varepsilon})$。除以 $\sigma_q$ 相当于在边界将更新幅度放大 $\varepsilon^{-1/2}$ 倍：
+  \[
+    \mathbb{E}[\hat{g}] = \Theta\!\left(\frac{\varepsilon}{\sqrt{\varepsilon}}\right) = \Theta(\sqrt{\varepsilon}).
+  \]
+  这一\textbf{边界奇异吹起（Boundary Blow-up）}将理想 ODE 速率扭曲为 $\varepsilon(t) \sim C/t^2$（在线性函数逼近下，不同 prompt 按各自 margin $\gamma_q$ 呈现异质幂律谱 $\varepsilon_q(t) \propto t^{-2\gamma_q/\gamma_{\min}}$）。
+\end{itemize}
+
+把分子 $Q = \langle \nabla J, \mathbb{E}[\hat{g}] \rangle = \Theta(\varepsilon \cdot \sqrt{\varepsilon}) = \Theta(\varepsilon^{3/2})$ 与分母 $\|\nabla J\|^2 = \Theta(\varepsilon^2)$ 相除，得到核心定理：
+\[
+  \frac{Q}{\|\nabla J\|^2} = \varepsilon^{-1/2}\,\frac{\Psi_a(y)}{G(y)} + O(1) \xrightarrow{\varepsilon \to 0} \pm\infty.
+\]
+
+\begin{keypoint}[为什么趋近 $+\infty$ 反而叫“结构性失明”？]
+  注意：在 Softmax 策略空间中，\textbf{所有确定性顶点（包括次优陷阱、甚至最差顶点）的真实梯度 $\nabla J$ 全都是 $0$}！因此，仅仅知道 $\|\nabla J\| \to 0$ 根本不够，我们真正需要判据去\textbf{排除次优顶点}。
+  
+  但在 GRPO 中，只要轨迹以递增的 $J$ 掉进一个\textbf{严格次优的吸引顶点}（比如出发点 0 分、次优坑 6 分、全局最优 10 分），进坑时分子符号为正，随着 $\varepsilon \to 0$，比值 $Q/\|\nabla J\|^2$ 就会\textbf{自动飙升到 $+\infty$}——对任何常数 $c>0$ 都满足 $Q \ge c\|\nabla J\|^2$！
+  
+  这说明：在 6 分次优陷阱和 10 分真最优解附近，这把传统尺子都能考出 $+\infty$ 满分。它在结构上是“瞎的”，任何只依赖它在顶点邻域内局部信息的排除论证在机制上都不可能成立。
+\end{keypoint}
+
+\begin{roadmap}[主线 2 的证明路线图]
+  \begin{enumerate}
+    \item \textbf{球面吹起换坐标}：将策略拆分为径向距离 $\varepsilon = 1-\pi_a$ 与球面横截方向 $y = \pi_{-a}/\varepsilon$，做时间重标度 $\mathrm{d}\tau = \varepsilon^{1/2}\mathrm{d}t$，把奇异边界展开为光滑的 $(\varepsilon, y)$ 耦合 ODE（非 replicator 流）。
+    \item \textbf{Taylor 展开对比阶数}：展开得到 $Q = \varepsilon^{3/2}\Psi_a(y) + O(\varepsilon^{5/2})$ 与 $\|\nabla J\|^2 = \varepsilon^2 G(y) + O(\varepsilon^3)$，其中平衡点处 $\Psi_a(y^\star) = \langle y^\star, \bar{\delta} \rangle \Lambda(y^\star)$。
+    \item \textbf{结构性排除}：指出 $\Lambda>0$（顶点吸引）与 $\langle y^\star, \bar{\delta}\rangle$ 符号相互独立，由此证明 $Q \ge c\|\nabla J\|^2$ 只刻画局部 $J$ 的单调性，无法判别极限点是否最优。
+  \end{enumerate}
+\end{roadmap}
+
+%======================================================================
+\section{核心发现三：有限 $G$ 样本 std 的退化与 $t^{-2}$ 律证伪}
+%======================================================================
+
+\subsection{三种建模的严格区分}
+为了从理想流走向真实算法，必须严格区分以下三个模型：
+\begin{enumerate}
+  \item \textbf{无限 $G$ 确定性流（$F_\infty$）}：假设每步采样无穷样本，无噪声且已知精确总体标准差 $\sigma_q$。
+  \item \textbf{有限 $G$ 总体 std 模型（P 类，$w_q=1/\sigma_q$）}：采 $G$ 个样本但分母仍用上帝视角的 $\sigma_q$。我们证明 $\mathbb{E}[\hat{g}^{(P)}] = (1-\frac{1}{G})F_\infty$，期望流仅差常数缩放因子，不会改变收敛速度阶数。
+  \item \textbf{真实有限 $G$ 样本 std 模型（S 类，$w_q=1/s_q$）}：实际代码运行的算法，分母是当场采样的 $G$ 个样本算出的 $s_q$（全同时置零）。
+\end{enumerate}
+
+\subsection{边界卡死、阶数退化与 $t^{-2}$ 律证伪}
+将样本 std 下的期望写成多项分布的精确有限和，按组内采到非主流动作的个数 $k$ 分类：
+\begin{itemize}
+  \item \textbf{$k=0$（组内全同，概率 $(1-\varepsilon)^G$）}：所有样本奖励相同，$s_q = 0$，\textbf{梯度直接归零卡死}！在参数空间中还会遗忘奖励绝对幅度，形成冻结子流形 $\mathcal{M}_{\mathrm{frz}}$。
+  \item \textbf{$k=1$（恰采到 1 个不同动作，概率 $G\varepsilon(1-\varepsilon)^{G-1} = \Theta(\varepsilon)$）}：这是边界附近的主导非零项。由于概率从 $\Theta(1)$ 降为 $\Theta(\varepsilon)$，在 $\varepsilon$ 坐标下的期望漂移从理想流的 $\dot{\varepsilon} \sim -\varepsilon^{3/2}$（对应 $t^{-2}$ 速率）\textbf{直接退化}为：
+  \[
+    \dot{\varepsilon} = -c_G(y)\,\varepsilon^2 + O(\varepsilon^3) \qquad (\text{对应更慢的 } t^{-1} \text{ 速率；冲突池加角点退化甚至只有 } t^{-1/2}).
+  \]
+  \item \textbf{单步噪声不消失，严格证伪 $t^{-2}$ 律}：尽管期望漂移退化成 $\varepsilon^2$，一旦以 $\Theta(\varepsilon)$ 概率采到 $k=1$，由于分母 $s_q$ 极小，单步跳跃方差依然高达 $\Theta(\varepsilon)$——换算到 $\log \varepsilon$ 尺度上，\textbf{每一步的随机噪声是常数量级 $\eta\sqrt{K_G}$，绝不随 $\varepsilon \to 0$ 消失}！
+  
+  因此，对任意固定学习率 $\eta > 0$，真实样本过程不仅无法复现理想 $t^{-2}$ 收敛常数，最终还会停留在由 $\eta$ 与 $G$ 决定的噪声地板附近震荡。
+\end{itemize}
+
+\begin{roadmap}[主线 3 的证明路线图]
+  \begin{enumerate}
+    \item \textbf{精确展开与退化定理}：在紧区域内给出样本 std 的普适三项 $O(1/G)$ 偏度展开；在边界处逐项计算多项分布矩，证明 $k=1$ 主导引发的 $\varepsilon^{3/2}\to\varepsilon^2$ 退化。
+    \item \textbf{乘性扩散停时与噪声地板}：在真实离散随机链上，用成对测试函数 $V=\varepsilon^{1/2}$（超鞅）与 $u=2\varepsilon^{-1/2}$（下鞅）配合路径增量界，算出停时期望上界与三档噪声地板（单步 $1/G$、连续时间 $\eta/G$、累计 $\eta^2/G^2$）。
+    \item \textbf{两套工具严格证伪 $t^{-2}$ 律}：在 $A=2$ 上构造字面 $2^G$ 精确有理转移核，结合 Borel--Cantelli 引理证明 $\varepsilon_n t_n^2 \xrightarrow{P} +\infty$；在 $120^\circ$ 池上将 $\log\varepsilon_n$ 拆解为漂移与鞅，利用\textbf{自归一鞅中心极限定理（CLT）}证明涨落分位带随时间张开，确定性常数不依概率复现。
+  \end{enumerate}
+\end{roadmap}
+
+%======================================================================
+\section{核心发现四：长序列模型推广与高维信息论下界}
+%======================================================================
+
+\subsection{State-Tied（全参数共享）自回归序列的精确分解}
+真实大语言模型生成长度为 $H$ 的 token 序列时，所有时间步共用同一套参数 $\theta$（State-Tied）。对此我们证明：
+\begin{enumerate}
+  \item \textbf{Fisher 鞅正交分解依然精确成立}：尽管全序列共享 $\theta$，序列的总 Fisher 信息矩阵仍精确分解为各步条件 Fisher 矩阵的期望之和：$F_{\mathrm{seq}}(\theta) = \sum_{h=1}^H \mathbb{E}_{y_{<h}}[F_h(\theta \mid y_{<h})]$。
+  \item \textbf{一般结局奖励必含 Off-Path 后缀项}：在边界梯度展开中，除当前步的奖励差外，必须包含\textbf{偏离主路径后的期望未来回报梯度} $\nabla_\theta Q_\theta(y_{<h}^\star, b)$：
+  \[
+    \nabla_\theta J = \sum_{h=1}^H \varepsilon_h \sum_{b \neq y_h^\star} y_{h,b}\big[\Delta_h(b)\psi_{h,b} + \nabla_\theta Q_\theta(y_{<h}^\star, b)\big] + O(\varepsilon^2).
+  \]
+  传统单步 bandit 近似漏掉该项会导致 $\Theta(1)$ 不可消除的相对误差。且跨步共享具有双刃剑效应：对称 Exact-Match 奖励下可实现 $H^2$ 倍加速，负跨层耦合下则会触发破坏性干涉。
+\end{enumerate}
+
+\subsection{高维信息论下界：在“完全良性区”换优化器也救不回来}
+前面三条分析的是具体的梯度更新规则。为了回答最后一个底层问题：\emph{“假设没有跨题冲突（在完全安全、保守的良性区），如果把历史梯度存下来，换一个任意聪明的自适应一阶算法，只看 per-prompt 归一化梯度，能否追上 Global-Std？”}
+
+\begin{enumerate}
+  \item \textbf{先消除词表大小 $|A|$ 依赖}：利用单条采样路径上的 Cauchy--Schwarz 不等式精巧消去 $\sqrt{G}$，在任意大或无穷动作空间 $|\mathcal{A}_q|$ 下建立全局二阶矩上界：
+  \[
+    \mathbb{E}\big[\|g_q^{(S)}\|_2^2 \mid \theta\big] \le \operatorname{tr} F_q(\theta).
+  \]
+  \item \textbf{再证 $d$-维 Assouad Minimax 下界}：构造 $d$ 个互不冲突的独立任务维度（“猜开关”模型 $\mathcal{P}_d$）。每个维度上，正确方向一边奖励为 $c$（如 $10$ 分）、出现概率 $\frac{1}{2}+\gamma$，另一边奖励为 $1$、出现概率 $\frac{1}{2}-\gamma$（注：刻意设 $\gamma>0$ 让正确方向概率更大，既保证了 GRPO 不反学习、处于良性区，又避免了 $\gamma=0$ 完全不可辨识的退化死局，从而定量刻画复杂度标度律）。
+  
+  交互轮数 $N$ 内只允许观测归一化梯度向量 $g_n \in \mathbb{R}^d$ 时：
+  \begin{itemize}
+    \item \textbf{Global-Std 预言机}：能直接看到奖励幅度 $c$ 与 $1$ 的差别，只需 $N = O(d\log(d/\beta))$ 次查询即可恢复全部 $d$ 个坐标符号；
+    \item \textbf{Per-prompt GRPO 预言机}：除以各自标准差后把 $c$ 与 $1$ 的幅度差完全擦除，只剩下微弱的频率差 $\gamma$（或平滑核 $\delta$ 漏出的 $\Theta(\delta^p)$ 残余信号）。由 \textbf{Assouad 超立方体引理与 Pinsker 不等式}，\textbf{任何}（可自适应、带任意历史记忆的）一阶黑箱算法，若交互轮数
+    \[
+      N \le \Omega(d\,\gamma^{-2}) \qquad \text{（或平滑核 } \Omega(d\,\delta^{-2p})\text{）},
+    \]
+    平均至少错判 $d/4$ 个坐标，导致总价值次优性至少损失 $\frac{c-1}{16}$。
+  \end{itemize}
+\end{enumerate}
+
+\begin{keypoint}[一句话总结信息论下界的意义]
+  它从信息论根子上证明：逐题除以标准差相当于\textbf{在数据进入优化器之前，就把“题目之间的相对尺度信息”不可逆地擦除了}。因此，哪怕在完全不发生反学习的良性区域里，只依赖它的任何一阶算法在样本效率上都注定比 Global-Std 多付出一个多项式量级的代价。
+\end{keypoint}
+
+\end{document}

@@ -1,0 +1,144 @@
+======================================================================
+Section 5: Length Normalization Bias
+======================================================================
+
+Example 1: Same outcome reward, different lengths
+--------------------------------------------------
+
+Setup: One state, two possible trajectories (actions).
+  τ₁: length T₁=10, outcome reward R₁=1.0
+  τ₂: length T₂=100, outcome reward R₂=1.0
+
+With per-response length normalization (GRPO style):
+  f(τ) = R(τ) / T(τ)
+  f(τ₁) = 1/10 = 0.1
+  f(τ₂) = 1/100 = 0.01
+
+Without length normalization (Dr. GRPO style):
+  f(τ) = R(τ)
+  f(τ₁) = 1.0
+  f(τ₂) = 1.0
+
+With token-level averaging:
+  f(τ) = R(τ) (same total, but gradient scales differently)
+
+
+Key insight (Ding et al., 2607.23364, Theorem 1):
+  No length-based weighting w(T) can simultaneously achieve:
+    (P1) Unbiased: E[g] = ∇J_true
+    (P2) Length-invariant: contribution per trajectory independent of T
+
+--- Explicit computation for 2-trajectory bandit ---
+
+  R₁=1.0, T₁=10, R₂=1.0, T₂=100
+
+  Unweighted J(p) = 1.0p + 1.0(1-p) = constant (1.0 for all p)
+  GRPO J(p)      = 0.1p + 0.01(1-p) = 0.1p + 0.01(1-p)
+
+  Unweighted: optimal policy is ANY p (all same) or p=1 (indifferent)
+  GRPO:        optimal policy is p=1 (τ₁, shorter traj. preferred)
+
+Example 2: Reward-length tradeoff changes optimum
+--------------------------------------------------
+
+  τ₁: T₁=50, R₁=1.0 (long, correct)
+  τ₂: T₂=10, R₂=0.5 (short, moderate)
+
+  Unweighted: J(p) = 1.0p + 0.5(1-p)
+    dJ/dp = 0.5 > 0 → optimal p*=1 (always chooses τ₁)
+
+  GRPO: J(p) = 0.02p + 0.05(1-p) = 0.020p + 0.050(1-p)
+    dJ/dp = -0.030 → optimal p*=0 (chooses τ₂)
+
+Example 3: Optimum flips between unweighted and length-normalized
+--------------------------------------------------
+  R₁=1.0, T₁=100, R₂=0.8, T₂=20
+    Unweighted: dJ/dp = +0.200 → optimal: τ₁ (p*=1)
+    GRPO:       dJ/dp = -0.030 → optimal: τ₂ (p*=0)
+    *** OPTIMUM FLIPS! ***
+
+  R₁=1.0, T₁=50, R₂=0.3, T₂=5
+    Unweighted: dJ/dp = +0.700 → optimal: τ₁ (p*=1)
+    GRPO:       dJ/dp = -0.040 → optimal: τ₂ (p*=0)
+    *** OPTIMUM FLIPS! ***
+
+  R₁=0.9, T₁=200, R₂=0.5, T₂=10
+    Unweighted: dJ/dp = +0.400 → optimal: τ₁ (p*=1)
+    GRPO:       dJ/dp = -0.045 → optimal: τ₂ (p*=0)
+    *** OPTIMUM FLIPS! ***
+
+Example 4: Explicit construction where length norm changes ranking
+--------------------------------------------------
+
+Consider 3 trajectories with different (reward, length) pairs:
+
+  τ₁: R=1.0, T=10   → f_GRPO=0.100, f_unweighted=1.0
+  τ₂: R=0.9, T=5    → f_GRPO=0.180, f_unweighted=0.9
+  τ₃: R=0.0, T=1    → f_GRPO=0.000, f_unweighted=0.0
+
+Unweighted ranking: τ₁(1.0) > τ₂(0.9) > τ₃(0.0)
+GRPO ranking:       τ₂(0.180) > τ₁(0.100) > τ₃(0.0)
+
+The optimal policy under unweighted J is τ₁ (p₁=1).
+The optimal policy under GRPO J is τ₂ (p₂=1).
+These are DIFFERENT policies!
+
+  Unweighted values: [1.  0.9 0. ]
+  GRPO values:       [0.1  0.18 0.  ]
+  Unweighted argmax: τ1
+  GRPO argmax:       τ2
+  Optima DIFFER: True
+
+--- Connection to Ding et al. (arXiv:2607.23364) ---
+
+Theorem (informal, Ding et al. 2026):
+  Under outcome reward + GRPO setting, no length-based weighting w(T)
+  can simultaneously achieve:
+    (P1) gradient unbiasedness: E[g] = ∇J_true
+    (P2) length invariance: contribution ∝ 1 (not ∝ T)
+
+Our examples confirm this concretely:
+  - GRPO (α=0):  f = R/T, approximately satisfies P2
+    (gradient scales ~1 per trajectory) but violates P1
+    (optimal policy changes, as shown above).
+
+  - Dr. GRPO (α=1): f = R, satisfies P1 (unbiased gradient)
+    but violates P2 (long trajectories dominate gradient by factor T).
+
+  - General parametric family f_α(L) = L^{α-1}·R:
+    α=0 → GRPO, α=1 → Dr. GRPO
+    For any α, EITHER bias OR length-dependence remains non-zero.
+
+--- Explicit gradient scaling with Dr. GRPO (α=1) ---
+
+Consider two trajectories in a group of G:
+  τ_long:  T=500, R=0.5 (long, mediocre)
+  τ_short: T=10,  R=1.0 (short, perfect)
+
+  Dr. GRPO contribution ratio (long/short):
+    f_long/f_short = 0.5
+    BUT score ratio = T_long/T_short = 50.0
+    Total gradient contribution ratio = (f·T)_long/(f·T)_short
+      = (0.5·500) / (1.0·10) = 25.0
+  The mediocre long trajectory contributes 25x more
+  to the gradient than the perfect short one!
+
+======================================================================
+Section 5 Conclusion:
+======================================================================
+
+1. Per-response 1/T normalization changes the effective objective from
+   E[R(τ)] to E[R(τ)/T(τ)], which generally has DIFFERENT optima.
+
+2. The impossibility result (Ding et al., 2607.23364) shows this is
+   fundamental: no linear weighting scheme can be both unbiased and
+   length-invariant.
+
+3. Practical implication: GRPO with length normalization optimizes
+   for a DIFFERENT objective than the intended outcome reward.
+   This is NOT a harmless estimator property — it changes what is
+   being optimized.
+
+4. Any convergence theorem for GRPO must state clearly WHICH objective
+   is being optimized: the length-normalized one, not the raw reward.
+

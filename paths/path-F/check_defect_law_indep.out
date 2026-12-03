@@ -1,0 +1,30 @@
+== 1. defect law vs exact enumeration (group-independent w=1/sigma_pop)
+G=2 p=0.3 mu=(0.5,0.5)  enum=-0.0000000000 closed=-0.0000000000  D=-0.0000 B=-2.0622 sign(kappa)=+
+G=2 p=0.3 mu=(0.6,0.4)  enum= 0.0458257569 closed= 0.0458257569  D= 0.2000 B=-1.5581 sign(kappa)=-
+G=2 p=0.3 mu=(0.3,0.7)  enum=-0.0916515139 closed=-0.0916515139  D=-0.4000 B=-3.0703 sign(kappa)=+
+G=2 p=0.5 mu=(0.5,0.5)  enum= 0.0000000000 closed= 0.0000000000  D= 0.0000 B=-2.2500 sign(kappa)=-
+G=2 p=0.5 mu=(0.6,0.4)  enum= 0.0500000000 closed= 0.0500000000  D= 0.2000 B=-1.7000 sign(kappa)=-
+G=2 p=0.5 mu=(0.3,0.7)  enum=-0.1000000000 closed=-0.1000000000  D=-0.4000 B=-3.3500 sign(kappa)=+
+G=4 p=0.3 mu=(0.5,0.5)  enum=-0.0000000000 closed=-0.0000000000  D=-0.0000 B=-2.0622 sign(kappa)=+
+G=4 p=0.3 mu=(0.6,0.4)  enum= 0.0687386354 closed= 0.0687386354  D= 0.2000 B=-1.5581 sign(kappa)=-
+G=4 p=0.3 mu=(0.3,0.7)  enum=-0.1374772708 closed=-0.1374772708  D=-0.4000 B=-3.0703 sign(kappa)=+
+G=4 p=0.5 mu=(0.5,0.5)  enum= 0.0000000000 closed= 0.0000000000  D= 0.0000 B=-2.2500 sign(kappa)=-
+G=4 p=0.5 mu=(0.6,0.4)  enum= 0.0750000000 closed= 0.0750000000  D= 0.2000 B=-1.7000 sign(kappa)=-
+G=4 p=0.5 mu=(0.3,0.7)  enum=-0.1500000000 closed=-0.1500000000  D=-0.4000 B=-3.3500 sign(kappa)=+
+G=8 p=0.3 mu=(0.5,0.5)  enum=-0.0000000000 closed=-0.0000000000  D=-0.0000 B=-2.0622 sign(kappa)=+
+G=8 p=0.3 mu=(0.6,0.4)  enum= 0.0801950747 closed= 0.0801950747  D= 0.2000 B=-1.5581 sign(kappa)=-
+G=8 p=0.3 mu=(0.3,0.7)  enum=-0.1603901493 closed=-0.1603901493  D=-0.4000 B=-3.0703 sign(kappa)=+
+G=8 p=0.5 mu=(0.5,0.5)  enum= 0.0000000000 closed= 0.0000000000  D= 0.0000 B=-2.2500 sign(kappa)=-
+G=8 p=0.5 mu=(0.6,0.4)  enum= 0.0875000000 closed= 0.0875000000  D= 0.2000 B=-1.7000 sign(kappa)=-
+G=8 p=0.5 mu=(0.3,0.7)  enum=-0.1750000000 closed=-0.1750000000  D=-0.4000 B=-3.3500 sign(kappa)=+
+
+== 2. exact finite-G pathwise formula g=(mu0-mu1)s_X, independent of c
+   all pathwise checks passed (max err < 1e-12)
+
+== 3. delta-scaling of the drift (balanced mixture, G=8, p=0.5, c=10)
+  sample_std  drift=['3.60e-02', '4.36e-03', '4.45e-04', '4.46e-05', '4.46e-06']  loglog slopes=['0.916', '0.991', '0.999', '1.000']
+  quadratic   drift=['5.12e-03', '5.31e-05', '5.31e-07', '5.31e-09', '5.31e-11']  loglog slopes=['1.985', '2.000', '2.000', '2.000']
+
+== 4. population ODE: steps needed vs predicted H >= 32*Delta/(9|D|)
+  delta=1e-02  (rough) steps to halve gap ~ 626
+  delta=1e-03  (rough) steps to halve gap ~ 6106

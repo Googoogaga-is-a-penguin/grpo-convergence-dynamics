@@ -1,0 +1,106 @@
+==============================================================================
+0. AFFINITY AND mu-GENERIC IDENTITIES   (symbolic mu, exact)
+  (i)   d^2/dm_i dm_j of Theta, g, cf  ==  0  for all pairs : True
+  (ii)  Theta(closed) vs Theta(def)      max dev = 1.31e-46
+        cf vs (Theta-Theta_0)/s^2         max dev = 6.82e-43
+        cf(collected) vs cf               max dev = 4.38e-47
+        eight-term g vs -deps/dt/eps^3/2  max dev = 3.72e-46
+  (iii) Theta(s,0) - kappa_G sqrt(1-s^2)(mu_0-mu_2) = 0 ;
+        Theta(s,1) - kappa_G sqrt(1-s^2)(mu_1-mu_0) = 0   (need 0, 0)
+  (iv)  g(0,y) - 3 kappa_G lambda~ + kappa_G (2y-1) Phi = 0   (need 0)
+        g(0,y) - kappa_G[mu_0(1+y^2+(1-y)^2) - mu_1(sqrt y + y^{3/2}) - mu_2(sqrt(1-y)+(1-y)^{3/2})] = 0
+        => g(0,y) = Lambda_mu(y) - kappa_G(2y-1)Phi(y;mu) ;  g(0,y*_mu) = Lambda_mu(y*_mu)
+           (NOT g(0,.) == Lambda(.) : the two differ by -kappa_G(2y-1)Phi, which
+            vanishes exactly on the equilibrium -- this is the identity of step 4,
+            and it shows the s->0 floor of g is NOT the same as min_y Lambda)
+------------------------------------------------------------------------------
+  (v)   hand-written interval parts vs sympy closed forms: max dev = 1.10e-16
+==============================================================================
+1. THE BALL IN Delta_2: six vertices, verified as a hexagon (exact rational)
+   r = 0.01     hexagon certificate: True
+   r = 0.06     hexagon certificate: True
+      v1 = (0.4400, 0.3600, 0.2000)
+      v2 = (0.4400, 0.3000, 0.2600)
+      v3 = (0.5000, 0.3600, 0.1400)
+      v4 = (0.5600, 0.2400, 0.2000)
+      v5 = (0.5600, 0.3000, 0.1400)
+      v6 = (0.5000, 0.2400, 0.2600)
+   => an affine function's range on B_r is the hull of its six vertex values,
+      so the mu-direction of every certificate below is EXACT (only s,y is boxed)
+------------------------------------------------------------------------------
+2. r = 0 sanity check: the certificate must reproduce 17.8-I
+   y*  in [0.609085466643667, 0.609085466643667]
+   inf g >= 0.078216   M_Theta <= 0.125853   inf|Phi| >= 0.06043662   Lambda(y*) >= 0.140821899844
+   (17.8-I, fine grids: g >= 0.087923, M_Theta <= 0.117505, Lambda = 0.140821899844;
+    the coarse grids used for the scan are 48x100 and 8x100, hence looser)
+------------------------------------------------------------------------------
+3. scan: which constraint dies first as r grows?  (coarse grids, prec 13)
+     r      inf g      M_Theta    inf|Phi|   Lam(y*)    Lam([0,1])   who
+   0.000  0.078216   0.125853   0.060437   0.140822    0.135395     -
+   0.010  0.068685   0.132551   0.056199   0.119740    0.116247     -
+   0.020  0.058983   0.139248   0.051507   0.100308    0.096787     -
+   0.030  0.049113   0.145946   0.046066   0.080535    0.076985     -
+   0.040  0.039060   0.152643   0.039146   0.060342    0.056805     -
+   0.050  0.028809   0.159341   0.028302   0.039653    0.036187     -
+   0.060  0.018344   0.166038   0.017921   0.018562    0.015084     -
+   0.062  0.015777   0.167378   0.015417   0.014279    0.010799     -
+   0.065  0.010242   0.169387   0.011273   0.007812    0.004331     -
+   0.070  0.000688   0.172736   0.002942   -0.003086   -0.006564    Lambda(y*),Lambda([0,1])
+   0.080  -0.019038  0.179434   0.000000   -0.025365   -0.028849    g,Phi,Lambda(y*),Lambda([0,1])
+------------------------------------------------------------------------------
+4. per-constraint thresholds (bisection on each condition ALONE)
+   inf g > 0        (#2)  dies at r = 0.07034
+   inf|Phi| > 0     (#4)  dies at r = 0.07146
+   Lambda(y*) > 0   (#5)  dies at r = 0.06859
+   mu_0-mu_2 > 0    (#6)  dies at r = 0.15000
+   mu_1-mu_0 < 0    (#6)  dies at r = 0.10000
+   Lambda>0 on the WHOLE chart  dies at r = 0.06699   [diagnostic: the s->0 floor of g]
+   => BINDING (of the conditions the proof uses): Lambda(y*) > 0   (#5)   (r = 0.06859)
+------------------------------------------------------------------------------
+4b. THE INTRINSIC CEILINGS (no interval arithmetic in the mu direction)
+   r = 0.01 : min over B_r of (mu_0^2-mu_1^2-mu_2^2) = 0.104000   (= 0.12-1.6r : True)
+   r = 0.05 : min over B_r of (mu_0^2-mu_1^2-mu_2^2) = 0.040000   (= 0.12-1.6r : True)
+   r = 0.06 : min over B_r of (mu_0^2-mu_1^2-mu_2^2) = 0.024000   (= 0.12-1.6r : True)
+   r = 0.07 : min over B_r of (mu_0^2-mu_1^2-mu_2^2) = 0.008000   (= 0.12-1.6r : True)
+   => (H) holds on the WHOLE ball  <=>  r < 0.075 = 3/40   (exact, worst vertex v1)
+   => min_{y in [0,1]} Lambda_mu(y) > 0 for every mu in B_r  dies at r = 0.0685
+      (this is the drift floor that the s->0 end of the g-box sees; it is
+       slightly stronger than (H), and it is the real limit of this method)
+------------------------------------------------------------------------------
+5. FINAL certificate at r_mu = 0.06 (fine grids, prec 26)
+   C1  y*_mu in [0.409000, 0.809000]   (width 4.000e-01)
+   C2  inf g >= 0.02574025  on [0,0.605]x[0,1]xB_r   (102400 boxes x 6 vertices)
+   C3  sup |(Theta-Theta_0)/eps| <= 0.16132353            (3200 boxes x 6)
+   C4  inf|Phi| >= 0.01792107  on the band complement     (6001 boxes x 6 + 1 MVT)
+   C5  Lambda_mu(y*_mu) >= 0.018561604374  (lambda~ >= 0.009280802187)
+   C5' inf over the WHOLE chart: Lambda >= 0.018344573242
+   C6  min(mu_0-mu_2) = 0.180000 > 0 ;  max(mu_1-mu_0) = -0.080000 < 0
+   ALL PASS: True
+   at the ceiling r = 0.0686 : pass = True (g 0.003404, Lam(y*) 1.29e-07 -> the edge)
+------------------------------------------------------------------------------
+6. Lambda_mu(y*_mu) at the six vertices (each y*_v enclosed to 1e-27)
+   v1 = (0.440,0.360,0.200)  y* = 0.732646  Lambda = 0.028446353
+   v2 = (0.440,0.300,0.260)  y* = 0.558418  Lambda = 0.043043631
+   v3 = (0.500,0.360,0.140)  y* = 0.737395  Lambda = 0.119118840
+   v4 = (0.560,0.240,0.200)  y* = 0.534954  Lambda = 0.248074112
+   v5 = (0.560,0.300,0.140)  y* = 0.639019  Lambda = 0.236069606
+   v6 = (0.500,0.240,0.260)  y* = 0.478126  Lambda = 0.146221821
+   per-vertex range: Lambda in [0.028446, 0.248074]
+   the six values of y*_v span [0.478126, 0.737395]  (the interval enclosure above is 0.40 wide)
+   uniform bracket from the enclosure Y x B_r : Lambda in [0.018562, 0.391863]
+     (the upper end is conservative: Y is a common enclosure of all six y*_v,
+      so it also allows y far from y*_mu. The vertices above are the sharp values)
+   => 4/Lambda^2 in [26.0490, 11609.9131]   (at mu_0: 201.7064)
+   sharp at the six vertices: 4/Lambda^2 in [65.00, 4943.18]
+------------------------------------------------------------------------------
+7. HOW BIG IS THE BALL?
+   r_mu = 0.06 ;  l_inf diameter of Delta_2 = 1        =>  6.0% of it
+   area of the hexagon = 3 r^2 = 0.01080 ;  area of Delta_2 = 0.5  =>  2.16% of the simplex
+   the certificate closes up to r = 0.0686 ; the first constraint of the proof to die is
+   Lambda(y*) > 0   (#5)  -- i.e. (H) itself, not any interval slack.
+   the whole-chart drift floor Lambda>0 dies at r = 0.0670 (r_mu is 10% below both)
+==============================================================================
+  Theorem 17.8-J :  r_mu = 0.06 ,  eps_1 = 0.366025 ,  g_0 >= 0.025740 ,  M_Theta <= 0.161324
+                   inf|Phi| >= 0.017921 ,  Lambda in [0.018562, 0.391863] ,  4/Lambda^2 <= 11609.9
+                   y*_mu in [0.409000, 0.809000]
+  time 214.2 s

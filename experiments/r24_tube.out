@@ -1,0 +1,39 @@
+==============================================================================
+A.  symbolic expansion of the ORIGINAL flow in the chart (sympy, exact)
+    dot y (exact, before cancellation) has denominator powers of s: True
+    |dot y/sqrt(eps) - phi(y)|  (should be O(eps) = O(s^2)):
+       s=1e-02 : 3.658e-07   (ratio to eps: 0.0037)
+       s=1e-03 : 3.657e-09   (ratio to eps: 0.0037)
+       s=1e-04 : 3.657e-11   (ratio to eps: 0.0037)
+    |r_1| on s in [1e-4,3e-2] x y in [0.15,0.95] : max = 0.003660 (finite => OK)
+    L'(y) phi(y) + (kappa_G/2) Var(y) = 0
+------------------------------------------------------------------------------
+B.  the equilibrium y*:  uniqueness of Phi = 0 in (0,1) and stability
+    polynomial after squaring twice: degree 4
+    # real roots in (0,1)  : 4
+    roots in (0,1) of P: [0.18937812499076134, 0.44784912062005877, 0.6090854666436671, 0.8536872877455127]
+    of which true roots of Phi=0: [0.6090854666436671]
+    Phi'(y*) = 0.6478598135  (stability needs > 0, since phi' = -y(1-y)Phi')
+------------------------------------------------------------------------------
+C.  c(delta) = inf Var_y(w) outside the tube;  lambda_0 = inf lambda~ inside
+    mu = (1/2, 3/10, 1/5) ; y* = 0.609085466644 (rational approx, err < 1e-20)
+       delta=1/5  : c(delta)=0.00043721   lambda_0(delta)=0.06863282
+       delta=1/10 : c(delta)=0.00043721   lambda_0(delta)=0.06901670
+       delta=1/20 : c(delta)=0.00021813   lambda_0(delta)=0.06920871
+       delta=1/50 : c(delta)=0.00003472   lambda_0(delta)=0.06953891
+    (corner band eta=1/100 excluded from c; the corner region is handled by
+     the boundary repulsion: at y=0 or 1, lambda~ = mu_a-mu_b > 0 and dot y_c > 0)
+------------------------------------------------------------------------------
+D.  the remainder constant  C1 = sup |L'(y) r_1|  (interval arithmetic)
+    box: y in [3/20,19/20] , s in [1/100,3/100]  (eps in [1.0e-04,9.0e-04])
+    L' r_1 in [-31242.3448103215,31358.3130067247]  =>  C1 = 31358.31300672
+------------------------------------------------------------------------------
+E.  the assembled constants (mu = (1/2,3/10,1/5), delta = 1/10, eta = 1/100)
+    c(delta)   = 0.00043721      (inf Var outside the tube, corner band cut)
+    C1         = 31358.31300672      (remainder sup |L' r_1|)
+    c'         = kappa_G c/4 = 0.00007287   (dissipation per unit tau)
+    eps_1      = kappa_G c/(4 C1) = 0.00000000
+    lambda_0   = 0.06901670      (inf lambda~ in the tube)
+    eps_0      = min(eps_1, lambda_0/(4 mu_a)) = 0.00000000
+==============================================================================
+  A: True  B: True

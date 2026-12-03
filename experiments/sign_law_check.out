@@ -1,0 +1,47 @@
+================================================================================
+A. random checks of the analytic identities (3000 instances, |A| in 2..5, K in 2..4)
+   max |dJ/dH - (1-1/G) sum mu mu sigma Xi|        = 1.762e-16
+   max |dJ/dH - sigma ||E[g]||^2/(1-1/G)| (equal s) = 0.0
+   max |dJ/dH - K=2 closed form|                    = 1.762e-16
+   K=2 sign criterion mismatches                    = 0
+================================================================================
+B. the 3-action / 3-prompt example (pi uniform, Gram -1/2 off diagonal,
+   sigma' = (1,1,10) i.e. std = (3,3,30), mu = (0.5,0.3,0.2), population std)
+   std                = ['3.0', '3.0', '30.0']
+   grad J             = ['-1.8371173', '-0.24494897', '2.0820663']
+   E[g]               = ['0.12247449', '-0.081649658', '-0.040824829']
+   dJ/dH = gradJ . E[g] = -0.29   exact rational -29/100 = -0.29
+   quadratic form (Xi) = -0.29
+   ||gradJ||_pi = 1.6093477  ||E[g]||_pi = 0.08819171
+   <gradJ,E[g]>_pi = -0.09666666667   cos_pi = -0.68108152   angle = 132.92821 deg
+   (for uniform pi the pi- and Xi-metrics are proportional, so the angle is
+    the same in both; for uniform pi, <.,.>_pi = |A| * Xi(.,.))
+   rbar = ['-5.5113519', '-0.73484692', '6.2461988']  J* = 6.2461988  J_min = -5.5113519
+================================================================================
+C. exact finite-G enumeration with the SAMPLE std (delta=0), degenerate group -> 0
+   (1-1/G factor is built in; the population value is dJ/dH = -0.29 * (1-1/G))
+   G= 2   dJ/dH =    -0.1578560056   <.,.>_pi = -0.05261866855   cos_pi = -0.68108152
+   G= 4   dJ/dH =    -0.2378426811   <.,.>_pi = -0.07928089369   cos_pi = -0.68108152
+   G= 6   dJ/dH =    -0.2586276268   <.,.>_pi = -0.08620920892   cos_pi = -0.68199235
+   G= 8   dJ/dH =    -0.2674229878   <.,.>_pi = -0.08914099592   cos_pi = -0.68108152
+   G=10   dJ/dH =    -0.2723780676   <.,.>_pi = -0.09079268921   cos_pi = -0.68108152
+   population reference: -0.29 (1-1/G=1),  -0.261 (G=10),  -0.145 (G=2)
+================================================================================
+D. smoothing delta > 0, exact enumeration
+   add  G= 2:  delta=1e-2 ->   -0.156577648    delta=1e-3 ->   -0.157727622
+   add  G=10:  delta=1e-2 ->   -0.270434764    delta=1e-3 ->   -0.272161425
+   quad G= 2:  delta=1e-2 ->   -0.157852947    delta=1e-3 ->   -0.157855975
+   quad G=10:  delta=1e-2 ->   -0.272350332    delta=1e-3 ->   -0.272353971
+================================================================================
+E. population ODE  theta' = (1-1/G) sum mu_q D v_q(theta),  J = <pi, rbar>
+   J(0) = 0.0  J(60) = -5.4424956  J* = 6.2461988  (argmin rbar = 0 )
+   monotone decreasing over all 6000 steps: True
+   pi(60) = ['0.990805', '0.00562619', '0.00356884']
+   dJ/dt at theta=0 = -0.29
+================================================================================
+F. the negative set is open in mu (Gram form, 1-1/G = 1)
+   mu = (1/2,3/10,1/5):  Q = -29/100
+   |dmu|_inf <= 1/100:  Q in [-0.2957, -0.2777]   all negative: True
+   |dmu|_inf <=  1/50:  Q in [-0.3008, -0.2528]   all negative: True
+   |dmu|_inf <=  1/20:  Q in [-0.3125, -0.1025]   all negative: True
+   |dmu|_inf <=  1/10:  Q in [-0.3200, +0.4000]   all negative: False

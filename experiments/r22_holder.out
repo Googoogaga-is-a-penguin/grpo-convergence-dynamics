@@ -1,0 +1,32 @@
+==============================================================================
+A.  Holder:  sum mu_b y_b^{3/2} <= ||mu_-a||_4 * S_2^{3/4}
+    max over 200000 samples of (LHS - RHS)          = -1.501e-12  (need <= 0)
+    max over samples of (Holder bound - lambda~) = -1.501e-12  (need <= 0)
+------------------------------------------------------------------------------
+B.  (H4) => (H) ;  and the K=3 counterexample pool violates (H4)
+    pools with (H4): 9929 ; of these violating (H): 0  (need 0)
+    witness mu=(0.47379,0.4511,0.07511): (H)=True ; (H4)=False ; 2^{1/4}(mu_b^4+mu_c^4)^{1/4} = 0.5366 > mu_a = 0.4738
+------------------------------------------------------------------------------
+C.  (H4) => lambda~ > 0 on the closed chart (faces and interior)
+    (H4) pools: 256 ; min over faces+interior of lambda~ = +0.003075  (need > 0)
+------------------------------------------------------------------------------
+D.  the EXACT envelope on a 2-coordinate face
+    M(mu_b,mu_c) = max_{t in [0,1]}  (mu_b t^{3/2} + mu_c (1-t)^{3/2}) / (t^2 + (1-t)^2)
+    mu=(1.0000,1.0000): M = 1.414214 at t=0.5000 ; 2^{1/4}||mu||_4 = 1.414214 ; M<=Holder: True
+    mu=(0.4511,0.0751): M = 0.484933 at t=0.7811 ; 2^{1/4}||mu||_4 = 0.536554 ; M<=Holder: True
+    mu=(1.0000,0.5000): M = 1.153157 at t=0.6742 ; 2^{1/4}||mu||_4 = 1.207368 ; M<=Holder: True
+    mu=(0.6000,0.4000): M = 0.731187 at t=0.6135 ; 2^{1/4}||mu||_4 = 0.746415 ; M<=Holder: True
+    mu=(1.0000,0.1000): M = 1.065424 at t=0.7988 ; 2^{1/4}||mu||_4 = 1.189237 ; M<=Holder: True
+    (Holder is an upper bound always; at mu_b=mu_c it is attained at t=1/2:
+     M = sqrt(2) m = 2^{1/4}(2 m^4)^{1/4}.)
+------------------------------------------------------------------------------
+E.  sage-a5's exponents belong to a DIFFERENT (wrong) power structure
+    sage-a5 assumed lambda~ = mu_a sum y^4 - sum mu_b y^{7/2}:
+      then Holder with (p,q)=(8,8/7) gives (K-1)^{3/8}||mu||_8, 2^{3/8}.
+    The TRUE structure has y^2 and y^{3/2}:
+      Holder with (p,q)=(4,4/3) gives (K-1)^{1/4}||mu||_4, 2^{1/4}.
+    witness: mu_a = 0.47379 ; 2^{1/4}||.||_4 = 0.53655 ; 2^{3/8}||.||_8 = 0.58500
+    both >> mu_a, so both criteria exclude the witness -- but only the
+    (4,4/3) one is derived from the true formula (sec. A verifies it).
+==============================================================================
+  ALL CHECKS PASS

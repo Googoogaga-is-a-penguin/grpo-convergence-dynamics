@@ -1,0 +1,31 @@
+# Runtime / agent state
+.opencode/
+.mimocode/
+.cron-lock
+scheduled_tasks.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+
+# Large model / training artifacts
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.jsonl
+*.log
+experiments/rlvr/results_colab/
+
+# Downloaded papers / literature (kept locally)
+literature/
+paths/path-E/papers/

@@ -1,0 +1,22 @@
+==============================================================================
+CERT-2   instance 13.6'  (vertex e_1 chart, eps <= 7/10, y = pi_0/(pi_0+pi_2))
+  closed forms vs. direct ODE evaluation, max rel. dev = 4.94e-10
+  (a) dot(pi_1) >= 0        on {eps<=7/10, 0.54<=y<=4/7}
+      boxes 11356 : pass 11288 , fail 68
+  (b) dot(y)    <= 0        on {eps<=7/10, 0.54<=y<=4/7}
+      boxes 11356 : pass 0 , fail 11356
+      first failing box eps[1.00e-07,1.10e-07] y[5.40e-01,5.41e-01]
+  (b2) dot(y)   >= 0        on {eps<=7/10, 0.50<=y<=0.54}
+      boxes 6542 : pass 6474 , fail 68
+  (c) Q >= (1/10)||gradJ||^2 on {eps<=7/10, 0.54<=y<=4/7}
+      boxes 11356 : pass 9159 , fail 2197
+      first failing box eps[3.57e-03,3.93e-03] y[5.00e-01,5.01e-01]
+==============================================================================
+CERT-1   Theta(p, p/100) >= 9/20   for 0 < p <= 1/2
+         (curve certificate; the full strip {0<s<=p/100} needs dTheta/ds<=0,
+          which is verified numerically but NOT certified here)
+         closed form vs. direct evaluation, max abs dev = 3.03e-14
+         curve boxes 365 : pass 0 , fail 365
+         worst p in [1.000e-08,1.050e-08]  lower -6.52360
+==============================================================================
+SUMMARY   CERT-2 (instance 13.6') FAIL   CERT-1 (Lemma 13.12 curve) FAIL

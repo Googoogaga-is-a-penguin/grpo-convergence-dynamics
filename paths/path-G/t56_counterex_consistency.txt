@@ -1,0 +1,131 @@
+# Path G — Tasks 5-6: Counterexamples and Consistency
+
+## Task 5: Counterexample search for global-std
+
+### 5.1: s_glob correlated with current group
+
+This is the most direct failure: use s_glob = std of current batch.
+Already verified in Task 2 — it reintroduces bias.
+**Threat: LOW** — the report explicitly warns against this (§4.4).
+**Verdict: Not a counterexample to the theorem (it violates the condition).**
+
+### 5.2: s_glob estimated from pilot — bias from Jensen's inequality
+
+E[1/ŝ] > 1/E[ŝ] by Jensen. This inflates the effective step size.
+As long as this inflation is bounded, the drift direction is still ∇J.
+The O(δ_s²) analysis in §8.4 corrects for this.
+**Verdict: NOT a failure — direction preserved, only step size affected.**
+
+### 5.3: Extreme reward scales
+
+Construct a 3-context bandit with extreme reward range: 
+
+3 contexts, all prefer action 1, reward scales: (1,0), (100,0), (10000,0):
+shared policy p for all contexts, G=4:
+
+| p | mode | drift₁ | optimal? |
+|---:|---:|---:|:---:|
+| 0.3 | std | 0.343264 | opt |
+| 0.3 | glob | 530.302500 | opt |
+| 0.5 | std | 0.404006 | opt |
+| 0.5 | glob | 631.312500 | opt |
+| 0.7 | std | 0.343264 | opt |
+| 0.7 | glob | 530.302500 | opt |
+
+Both modes have positive drift (toward optimal). No failure for global-std.
+This is a contrived scale-extreme case; global-std direction is still correct.
+
+### 5.4: Contexts with opposite optimal directions
+
+Context 0: reward (10, 0) — prefers action 1
+Context 1: reward (0, 10) — prefers action 2
+With p shared, J(p) = 5 — flat! ∇J = 0.
+p=0.3: raw=-0.000000, glob=-0.000000 (∇J=0, both should be 0)
+p=0.5: raw=0.000000, glob=0.000000 (∇J=0, both should be 0)
+p=0.7: raw=0.000000, glob=0.000000 (∇J=0, both should be 0)
+
+Both raw and global-std give ~0 drift when ∇J=0. ✓
+**Verdict: No counterexample found where global-std fails under its stated conditions.**
+The strongest 'failure mode' is practical: s_glob too small → κ too large →
+step size condition violated → convergence not guaranteed. But this is a
+practical tuning issue, not a theoretical flaw.
+
+### 5.5: Variance comparison — global-std vs per-prompt std
+
+For the two-context example (δ=0), G=4, p=0.5, compute variance of g
+G=4, p=0.5:
+  std variance:  0.054687
+  glob/raw variance: 0.591797
+  Ratio glob/std: 10.82x
+
+  glob variance (s_glob≈4.2): 0.033458
+  Ratio glob_opt/std: 0.61x
+
+Variance comparison: global-std with s_glob=1 has higher variance than per-prompt std.
+With optimal s_glob matching global reward std, variance is closer.
+This is the bias-variance tradeoff mentioned in the report. ✓
+
+## Task 6: Consistency with old single-prompt results
+
+### 6.1: Single-prompt decomposition κ_q ∇J_q + b_q
+
+For a fixed single prompt q, the old result (Theorem 2.5) states:
+E[g_q | q] = κ_q ∇J_q + b_q,  ||b_q|| ≤ C_q/G
+
+This is still correct. Verified by the proof in 02-estimator.md.
+The decomposition via leave-one-out s_{-i} + remainder is algebraically sound.
+**Verdict: CORRECT. ✓**
+
+### 6.2: Multi-prompt batch drift — search for residual errors
+
+The old version (before S1 fix) wrote batch drift as κ∇J + b.
+The new version correctly writes E[g] = E_q[κ_q ∇J_q] + E_q[b_q].
+
+Let me grep for any residual 'κ(θ)∇J(θ)+b(θ)' in the batch context:
+
+Checking key files...
+report.md:
+  L13: E_q[κ_q ∇J_q] + E_q[b_q] ✓
+  L17: E_q[κ_q ∇J_q] ✓ (batch drift)
+  L51: E_q[κ_q ∇J_q] + E_q[b_q] ✓
+02-estimator.md:
+  L198: E_q[κ_q(θ)∇J_q(θ)] + E_q[b_q(θ)] ✓
+  L199: NOT κ(θ)∇J(θ) ✓
+08-multi-prompt.md:
+  L37: E_q[κ_q(θ)∇J_q(θ)] + E_q[b_q(θ)] ✓
+07-main-theorem.md:
+  L79: E_q[κ_q(θ)∇J_q(θ)] + E_q[b_q(θ)] ✓
+
+**Verdict: No residual 'κ∇J+b' errors found in batch context. All fixed. ✓**
+
+### 6.3: Global-std special case
+
+For global-std: drift = (1-1/G)(1/s_glob)∇J. This IS of the form κ∇J with B=0.
+This is correct because s_glob is shared across all prompts, making κ_q = (1-1/G)/s_glob
+identical for all q. So E_q[κ_q ∇J_q] = κ E_q[∇J_q] = κ∇J.
+**Verdict: The global-std form κ∇J is correct (special case where κ_q are equal). ✓**
+
+### 6.4: Systematic search for scope errors
+
+The following forms would be scope errors in multi-prompt context:
+  - κ(θ)∇J(θ) + b(θ) where κ has no q subscript
+  - 'batch drift' described as scalar times gradient without qualification
+
+Checking the tree:
+  report.md §1.1: explicitly states batch drift is NOT scalar × ∇J ✓
+  report.md §2: single-prompt, κ_q is fine ✓
+  report.md §3: explicit cancellation counterexample ✓
+  report.md §4: global-std, κ is actually uniform → valid as scalar ✓
+  proof/02-estimator.md §2.4b: S1 fix, explicit ✓
+  proof/08-multi-prompt.md §8.1: explicit fix ✓
+
+**Verdict: All scope errors properly fixed. No residual issues found. ✓**
+
+### 6.5: Explicit check of theorem statements
+
+Theorem 7.1 (single-prompt): drift = κ_q ∇J_q + b_q. ✓ (has q subscript)
+Theorem 8.1 (cancellation): E[g]=0, no scalar claim. ✓
+Theorem 8.4 (global-std): drift = (1-1/G)(1/s_glob)∇J. ✓ (uniform κ, valid)
+Theorem 8.5 (finite-step): uses Theorem 8.4. ✓
+
+**Verdict: All theorem statements are correctly scoped. ✓**

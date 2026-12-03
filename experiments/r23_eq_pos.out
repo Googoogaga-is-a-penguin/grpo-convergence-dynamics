@@ -1,0 +1,34 @@
+==============================================================================
+A.  every equilibrium (all sub-faces) has lambda~ > 0 under (H)
+    (H) pools: 354 ; face equilibria found: 2930 ; min lambda~ = +7.105187e-04  (need > 0)
+    diagnostics (before normalisation): max |sum y - 1| = 6.66e-16 ; max |G(lambda)| = 6.66e-16 ; tangency roots = 0
+------------------------------------------------------------------------------
+B.  the three witnesses: lambda~<0 on the chart, >0 at every equilibrium
+    mu=[0.42  0.395 0.11  0.075]  K=4  (H)=True ; #eq=7 ; min lambda~(eq)=+1.070636e-03
+       at the point [0.78 0.14 0.08] : lambda~ = -0.013118  (<0 expected)
+    mu=[0.47379 0.4511  0.07511]  K=3  (H)=True ; #eq=3 ; min lambda~(eq)=+8.878316e-03
+       at the point [0.79014 0.20986] : lambda~ = -0.007389  (<0 expected)
+    mu=[0.5     0.45    0.00625 0.00625 0.00625 0.00625 0.00625 0.00625 0.00625
+ 0.00625]  K=10  (H)=True ; #eq=511 ; min lambda~(eq)=+8.822275e-03
+------------------------------------------------------------------------------
+C.  the closed-chart max of  sum mu_b y^{3/2} / sum y^2  is NOT on a 2-face
+    (projected gradient ascent on the simplex; review-r14 P1-11)
+    K=10: mu = [0.5     0.45    0.00625 0.00625 0.00625 0.00625 0.00625 0.00625 0.00625
+ 0.00625] ; (H): 0.2500 > 0.2028 -> holds
+       best on 2-faces : 0.474775
+       best on the whole chart (PGD): 0.569698
+         argmax = [0.470397 0.0662   0.0662   0.0662   0.0662   0.0662   0.0662   0.0662
+ 0.0662  ]
+         (2-face max 0.474775 is strictly below -> 2-faces do not decide the chart)
+    K=4: mu = [0.42  0.395 0.11  0.075] ; (H): 0.1764 > 0.1738 -> holds
+       2-face (0,1) : 0.432498
+       2-face (0,2) : 0.426102
+       2-face (1,2) : 0.134823
+       best on the whole chart (PGD): 0.456468
+         argmax = [0.634299 0.197793 0.167908]
+         (2-face max 0.432498 is strictly below -> 2-faces do not decide the chart)
+------------------------------------------------------------------------------
+D.  consequence: the chart flow converges to y* for (H) pools, any K
+    runs: 6 ; converged to y* (<1e-3): 6 ; max |y-y*| = 5.209e-06
+==============================================================================
+  ALL CHECKS PASS

@@ -1,0 +1,38 @@
+==============================================================================
+1. Subprocess Execution of R28, R31..R35, and R17_DAG
+==============================================================================
+  [PASS] experiments/r28_general_param.py: exit 0 | ALL R28 CHECKS PASSED (exit 0).
+  [PASS] experiments/r31_fa_trichotomy_sample.py: exit 0 | ALL R31 CHECKS PASSED (exit 0).
+  [PASS] experiments/r32_fa_boundary_blowup.py: exit 0 | ALL R32 CHECKS PASSED (exit 0).
+  [PASS] experiments/r33_fa_basins_cones.py: exit 0 | ALL R33 CHECKS PASSED (exit 0).
+  [PASS] experiments/r34_fa_finite_g_stochastic.py: exit 0 | ALL R34 CHECKS PASSED (exit 0).
+  [PASS] experiments/r35_fa_statistical_minimax.py: exit 0 | ALL R35 CHECKS PASSED (exit 0).
+  [PASS] experiments/r17_dag.py: exit 0 | ==============================================================================
+
+==============================================================================
+2. FA Theorem Parsing & Kahn Topological DAG Verification
+==============================================================================
+  [PASS] Parsed all 20 expected FA theorem/corollary labels cleanly.
+  [PASS] Kahn topological sort succeeded on all 21 FA logical nodes (0 cycles).
+  Topological order: 21.1 -> 24.2 -> 25.1 -> 25.4 -> 26.1 -> 27.2 -> 28.1(a) -> 28.2 -> 21.2 -> 24.1 -> 24.4 -> 25.2 -> 26.3 -> 24.3 -> 27.1 -> 21.3 -> 26.2 -> 28.1(b) -> 25.3 -> 27.3 -> 26.3a
+
+==============================================================================
+3. Verbatim Decimal Audit Against Script .out Evidence
+==============================================================================
+  [PASS] proof/26-fa-basins-cones.md: 0 unverified decimals against r33_fa_basins_cones.out.
+  [PASS] FA_REPORT.md: all cited numerical literals verified against .out logs.
+
+==============================================================================
+4. Frozen goal/ MD5 Integrity Verification (9 Files)
+==============================================================================
+  [PASS] 6e3cff0a6bdabfcc696e76df9ee23ff6  goal/run_all.py
+  [PASS] 59154747e1c163cc0667ef9fd8670fd9  goal/report.md
+  [PASS] 27adf79d434492383cc51ec880933dc5  goal/proof/w1.md
+  [PASS] cfa633e5c348698a3cf077193e8c1828  goal/proof/w2.md
+  [PASS] c4db4444d445740f46ee1c96600b55d5  goal/proof/w3.md
+  [PASS] 22e36843f644beb4754700115632d9ad  goal/proof/certs.md
+  [PASS] ee564eecb50a5d0aea6f6eec5d53b718  goal/infra/certify.py
+  [PASS] ebc96a01833fc0d872e7b160e90042a8  goal/infra/kernel_a2.py
+  [PASS] 4d386c3ac6de58251f8c4f31d426415d  goal/results/run_all.txt
+
+ALL R36 FA VERIFICATION CHECKS PASSED (exit 0).

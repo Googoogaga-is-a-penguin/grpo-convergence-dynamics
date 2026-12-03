@@ -1,0 +1,135 @@
+==============================================================================
+R27  (T3)_{K>=4} : the radial-exponent (Lambda) route
+==============================================================================
+S0  exact identities (sympy)
+  0a  K=3:  max |def - closed form| / max(1,|def|) over 5x5 grid, 50 digits = 4.01e-51
+  0b  K=3:  closed form at eps=0  -  Lambda(y)      = 0  (need 0)
+  0b  K=4:  closed form at eps=0  -  Lambda(y)      = 0  (need 0)
+  0c  face identity  sum_c (q_c+q_c^2) h_c - kappa_G(|S|+1)lam~  = 0  (need 0; uses sum q_c = 1)
+
+S1  (H_Lambda) <=> Lambda > 0 on the closed chart;  Lambda_0 = kappa_G*K/(K-1)*(mu_a-M_Lambda)
+    explicit computer-free version:  mu_a > 1.02470*||mu_-a||_2  =>  Lambda_0 > 0
+    (proof: CS + S3 <= S2^(3/2) + sup_{S in [0,1]} (1+2S+S^(3/2))/(1+S)^2 <= 1.05)
+   K3_witness  (H)=True  (H4)=True  (H_1.025)=True  (H_Lambda)~True
+               M_Lambda ~ 0.36173304 (numeric) ; Lambda_min ~ 0.13946545 ; Lambda_0(an) = +0.130539
+   K4_wide     (H)=True  (H4)=True  (H_1.025)=True  (H_Lambda)~True
+               M_Lambda ~ 0.29189675 (numeric) ; Lambda_min ~ 0.18475416 ; Lambda_0(an) = +0.178890
+   K4_sym      (H)=True  (H4)=True  (H_1.025)=True  (H_Lambda)~True
+               M_Lambda ~ 0.34641016 (numeric) ; Lambda_min ~ 0.04774624 ; Lambda_0(an) = +0.040030
+   K4_tight    (H)=True  (H4)=False (H_1.025)=False (H_Lambda)~False
+               M_Lambda ~ 0.42264480 (numeric) ; Lambda_min ~ -0.00281819 ; Lambda_0(an) = -0.006337
+   K5_wide     (H)=True  (H4)=True  (H_1.025)=True  (H_Lambda)~True
+               M_Lambda ~ 0.30030415 (numeric) ; Lambda_min ~ 0.08311460 ; Lambda_0(an) = +0.076874
+   K5_sym      (H)=True  (H4)=True  (H_1.025)=True  (H_Lambda)~True
+               M_Lambda ~ 0.30989742 (numeric) ; Lambda_min ~ 0.05833333 ; Lambda_0(an) = +0.051952
+
+S1c  Lemma A / Lemma B residuals  +  the rational proof of sup g(S) <= sqrt(1.05)
+    A: m=2  sup Psi / m^(1/4) = 0.999999999972  (<=1: True)
+    A: m=3  sup Psi / m^(1/4) = 0.999997922097  (<=1: True)
+    A: m=4  sup Psi / m^(1/4) = 0.999970864922  (<=1: True)
+    A: m=5  sup Psi / m^(1/4) = 0.999131370197  (<=1: True)
+    A: m=6  sup Psi / m^(1/4) = 0.998377154834  (<=1: True)
+    B: K3_witness   R(mu^2/|mu|^2) - |mu_-a|_2 = -1.110e-16
+    B: K4_wide      R(mu^2/|mu|^2) - |mu_-a|_2 = -5.551e-17
+    B: K4_sym       R(mu^2/|mu|^2) - |mu_-a|_2 = -5.551e-17
+    B: K4_tight     R(mu^2/|mu|^2) - |mu_-a|_2 = -5.551e-17
+    B: K5_wide      R(mu^2/|mu|^2) - |mu_-a|_2 = +0.000e+00
+    B: K5_sym       R(mu^2/|mu|^2) - |mu_-a|_2 = +0.000e+00
+    C: sqrt(141) in [11.87434208703791682638, 11.87434208703791682638]
+       t1 in [0.07442042649909720586, 0.07442042649909720586] ; t2 in [0.63986528778661710959, 0.63986528778661710959]
+       h(0)=1/20=0.05 exact ; h(1)=1/5=0.2 exact ; h(t1) >= 0.05017387747371161721 ; h(t2) >= 0.00497675420753230808
+
+S2  M_Theta (explicit) and eps_1 = min{1/2, Lambda_0/(2 M_Theta)}
+    explicit bound:  M_Theta <= kappa_G [ 3.5 mu_a + 10.5 ||mu_-a||_1 ]   (eps <= 1/2)
+   K3_witness  : M_Theta(an) = 4.66667  M_Theta(num) ~ 0.58101  =>  eps_1 = 0.01399  g_0 = 0.06527
+   K4_wide     : M_Theta(an) = 4.66667  M_Theta(num) ~ 0.66062  =>  eps_1 = 0.01917  g_0 = 0.08945
+   K4_sym      : M_Theta(an) = 5.13333  M_Theta(num) ~ 0.35594  =>  eps_1 = 0.00390  g_0 = 0.02001
+   K4_tight    : (H_1.025) fails -> no eps_1 on this rigorous route (see S7)
+   K5_wide     : M_Theta(an) = 5.13333  M_Theta(num) ~ 0.39535  =>  eps_1 = 0.00749  g_0 = 0.03844
+   K5_sym      : M_Theta(an) = 5.22667  M_Theta(num) ~ 0.32814  =>  eps_1 = 0.00497  g_0 = 0.02598
+
+S3  (T1) and route (a):  Re eig D phi(y*) ;  tangential Hessian of L at y*
+   K3_witness  y*=[0.609085, 0.390915]
+               Re eig(D phi(y*)) = [np.float64(-0.102837)]   all<0: True
+               tang. Hessian of L: min 0.161965 max 0.161965  -> positive definite: True
+               [H_tan > 0 <=> Re eig D phi(y*) < 0 : True]
+   K4_wide     y*=[0.389156, 0.305422, 0.305422]
+               Re eig(D phi(y*)) = [np.float64(-0.0827), np.float64(-0.074175)]   all<0: True
+               tang. Hessian of L: min 0.175997 max 0.182145  -> positive definite: True
+               [H_tan > 0 <=> Re eig D phi(y*) < 0 : True]
+   K4_sym      y*=[0.333333, 0.333333, 0.333333]
+               Re eig(D phi(y*)) = [np.float64(-0.050399), np.float64(-0.050399)]   all<0: True
+               tang. Hessian of L: min 0.113397 max 0.113397  -> positive definite: True
+               [H_tan > 0 <=> Re eig D phi(y*) < 0 : True]
+   K4_tight    y*=[0.889586, 0.073604, 0.036809]
+               Re eig(D phi(y*)) = [np.float64(-0.0221), np.float64(-0.006875)]   all<0: True
+               tang. Hessian of L: min 0.108786 max 0.110454  -> positive definite: True
+               [H_tan > 0 <=> Re eig D phi(y*) < 0 : True]
+   K5_wide     y*=[0.270278, 0.24972, 0.24972, 0.230282]
+               Re eig(D phi(y*)) = [np.float64(-0.043492), np.float64(-0.041606), np.float64(-0.039725)]   all<0: True
+               tang. Hessian of L: min 0.125062 max 0.126011  -> positive definite: True
+               [H_tan > 0 <=> Re eig D phi(y*) < 0 : True]
+   K5_sym      y*=[0.25, 0.25, 0.25, 0.25]
+               Re eig(D phi(y*)) = [np.float64(-0.0375), np.float64(-0.0375), np.float64(-0.0375)]   all<0: True
+               tang. Hessian of L: min 0.112500 max 0.112500  -> positive definite: True
+               [H_tan > 0 <=> Re eig D phi(y*) < 0 : True]
+
+S4  E finite (all strata) ; transverse rates kappa_G*lambda~(q) ; Lambda(q)=kappa_G(|S|+1)lam~
+   K3_witness  |E| =  3 ;  min transverse rate 0.04694063 ;  max |Lambda(q)-kappa(|S|+1)lam~| = 1.11e-16
+               transverse rates: [0.046941, 0.133333, 0.200000]
+   K4_wide     |E| =  7 ;  min transverse rate 0.04654228 ;  max |Lambda(q)-kappa(|S|+1)lam~| = 1.11e-16
+               transverse rates: [0.046542, 0.083708, 0.083708, 0.095956, 0.200000, 0.233333, 0.233333]
+   K4_sym      |E| =  7 ;  min transverse rate 0.01190885 ;  max |Lambda(q)-kappa(|S|+1)lam~| = 9.71e-17
+               transverse rates: [0.011909, 0.039052, 0.039052, 0.039052, 0.133333, 0.133333, 0.133333]
+   K4_tight    |E| =  7 ;  min transverse rate 0.00071376 ;  max |Lambda(q)-kappa(|S|+1)lam~| = 1.46e-16
+               transverse rates: [0.000714, 0.003409, 0.006416, 0.016667, 0.096134, 0.206667, 0.230000]
+   K5_wide     |E| = 15 ;  min transverse rate 0.01662000 ;  max |Lambda(q)-kappa(|S|+1)lam~| = 1.67e-16
+               transverse rates: [0.016620, 0.029850, 0.031091, 0.031091, 0.032416, 0.060242, 0.060242, 0.062530, 0.062623, 0.064956, 0.064956, 0.160000, 0.166667, 0.166667, 0.173333]
+   K5_sym      |E| = 15 ;  min transverse rate 0.01166667 ;  max |Lambda(q)-kappa(|S|+1)lam~| = 2.22e-16
+               transverse rates: [0.011667, 0.024785, 0.024785, 0.024785, 0.024785, 0.053599, 0.053599, 0.053599, 0.053599, 0.053599, 0.053599, 0.150000, 0.150000, 0.150000, 0.150000]
+
+S5  basin test:  1-pi_a(0) < eps_1  =>  eps -> 0 ,  y -> y* ,  g -> Lambda(y*)
+   K3_witness  4 orbits: eps_end/eps_0 <= 1.83e-13 ; |y-y*| <= 8.88e-16 ; |g-Lambda(y*)| <= 1.11e-16
+   K4_wide     4 orbits: eps_end/eps_0 <= 1.35e-13 ; |y-y*| <= 2.50e-15 ; |g-Lambda(y*)| <= 2.22e-16
+   K4_sym      4 orbits: eps_end/eps_0 <= 6.63e-13 ; |y-y*| <= 5.12e-14 ; |g-Lambda(y*)| <= 4.86e-17
+   K5_wide     4 orbits: eps_end/eps_0 <= 5.95e-13 ; |y-y*| <= 1.06e-11 ; |g-Lambda(y*)| <= 2.16e-15
+   K5_sym      4 orbits: eps_end/eps_0 <= 8.96e-13 ; |y-y*| <= 1.09e-10 ; |g-Lambda(y*)| <= 4.86e-17
+
+S6  rate test:  d/dt eps^{-1/2} = g/2 -> Lambda(y*)/2 ;  4/Lambda(y*)^2
+   K3_witness  Lambda(y*)=0.14082190  4/Lambda^2=201.706360  g(end)~0.14082190 (dev 2.9e-14)
+               t_end=3.129e+10 eps_end=2.06e-19  t^2*eps=201.706342  ratio to 4/Lambda^2=1.0000
+   K4_wide     Lambda(y*)=0.18616912  4/Lambda^2=115.410339  g(end)~0.18616912 (dev 3.2e-11)
+               t_end=3.425e+10 eps_end=9.84e-20  t^2*eps=115.410331  ratio to 4/Lambda^2=1.0000
+   K4_sym      Lambda(y*)=0.04763541  4/Lambda^2=1762.788221  g(end)~0.04763541 (dev 3.4e-11)
+               t_end=1.271e+06 eps_end=1.08e-09  t^2*eps=1751.200629  ratio to 4/Lambda^2=0.9934
+   K5_wide     Lambda(y*)=0.08310000  4/Lambda^2=579.239142  g(end)~0.08310000 (dev 1.1e-10)
+               t_end=5.162e+07 eps_end=2.17e-13  t^2*eps=579.184974  ratio to 4/Lambda^2=0.9999
+   K5_sym      Lambda(y*)=0.05833333  4/Lambda^2=1175.510204  g(end)~0.05833333 (dev 7.8e-13)
+               t_end=3.756e+06 eps_end=8.32e-11  t^2*eps=1173.367311  ratio to 4/Lambda^2=0.9982
+
+S7  (H) but not (H_Lambda):  Lambda < 0  =>  eps NOT monotone (the honest obstruction)
+   K4_tight    M_Lambda ~ 0.42264480 > mu_a = 0.42000000  at y=[0.77778, 0.13333, 0.08889]
+               certified: Lam(box) in [-0.00288970, -0.00286049]   (<0: True)
+               eps0=1e-04 : max_tau eps/eps0 = 1.0632 ; eps_end = 1.053e-04 ; |y-y*| = 1.97e-02
+               eps0=1e-06 : max_tau eps/eps0 = 1.0635 ; eps_end = 1.053e-06 ; |y-y*| = 1.97e-02
+
+S7b the same pool still obeys the CONCLUSION: g -> Lambda(y*) and t^2 eps -> 4/Lambda^2
+   K4_tight    Lambda(y*)=0.00285503 4/Lambda^2=490725.9201  g(end)=0.00285503 (dev 0.0e+00)
+               t_end=2.773e+13 t^2*eps=490725.9181  ratio=1.0000
+
+S8  how often does (H) imply (H_Lambda)?   (Monte Carlo, NOT a certificate)
+    K=4 : of 304 (H)-pools, ~99.3% also satisfy (H_Lambda)
+    K=5 : of 217 (H)-pools, ~99.5% also satisfy (H_Lambda)
+    K=6 : of 163 (H)-pools, ~100.0% also satisfy (H_Lambda)
+
+==============================================================================
+SUMMARY
+  K3_witness  (H)=True  (H4)=True  (H_1.025)=True   M_Lambda~0.361733  eps_1=0.01399
+  K4_wide     (H)=True  (H4)=True  (H_1.025)=True   M_Lambda~0.291897  eps_1=0.01917
+  K4_sym      (H)=True  (H4)=True  (H_1.025)=True   M_Lambda~0.346410  eps_1=0.00390
+  K4_tight    (H)=True  (H4)=False (H_1.025)=False  M_Lambda~0.422645  (H_Lambda) fails
+  K5_wide     (H)=True  (H4)=True  (H_1.025)=True   M_Lambda~0.300304  eps_1=0.00749
+  K5_sym      (H)=True  (H4)=True  (H_1.025)=True   M_Lambda~0.309897  eps_1=0.00497
+  (T3)_{K>=4} basin: <= (H_Lambda)  [certified eps_1; no shell, no LaSalle]
+  rate constant 4/Lambda(y*)^2 : <= (H_Lambda)  [single hypothesis: (H) is automatic, Lemma B]
+==============================================================================

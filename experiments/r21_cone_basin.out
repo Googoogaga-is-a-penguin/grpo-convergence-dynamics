@@ -1,0 +1,41 @@
+==============================================================================
+A.  the corrected counterexample pool  mu = (2/5, 7/20, 1/4)
+    mu = [0.4  0.35 0.25] ; (H): mu_a^2 = 0.160000 vs sum_b mu_b^2 = 0.185000  -> (H) FAILS
+    pi* = (11/15, 11/60, 1/12) = [0.73333333 0.18333333 0.08333333]
+    mu_c^2/(pi*_c(1-pi*_c)) = [0.81818182 0.81818182 0.81818182]  (all equal => exact equilibrium)
+    pi* in B_0 ?  mu*pi* = [0.29333333 0.06416667 0.02083333] -> True
+    [the typo pool mu=(2/5,7/40,1/4): (H) holds ; mu_c^2/(pi*_c(1-pi*_c)) = [0.818182 0.204545 0.818182]]
+------------------------------------------------------------------------------
+B.  NEGATIVE: is  dot pi_a > 0  on the cone?   -> NO, explicit witness
+    mu = ['21/50', '79/200', '11/100', '3/40']   (H): mu_a^2 = 0.176400 > sum_b mu_b^2 = 0.173750  -> holds
+    pi = ['970329/1000000', '5811/250000', '991/250000', '2463/1000000']   (sum = 1)
+    cone gaps  mu_a pi_a - mu_b pi_b = ['0.3983568', '0.40710214', '0.40735345']  -> in the cone: True
+    dot pi_a = -6.29162569849e-6   (the claim needs > 0)
+    => 'dot pi_a > 0 on the cone' is FALSE (witness certified)
+------------------------------------------------------------------------------
+C.  NEGATIVE: is  lambda~ > 0  on the closed chart?  -> NO, explicit witness
+    mu = ['21/50', '79/200', '11/100', '3/40']  (H): 0.176400 > 0.173750 -> holds
+    y  = ['39/50', '7/50', '2/25'] (sum = 1, all > 0 -> interior)
+    lambda~ = -0.013117760942   (the claim needs > 0)
+    => 'lambda~ > 0 on the closed chart' is FALSE (witness certified)
+------------------------------------------------------------------------------
+D.  the boundary-repulsion order:  dot y_b = kappa_G(mu_b y^{3/2} + y(lambda~ - mu_a y))
+    max relative deviation chart-formula vs closed form : 4.90e-15
+------------------------------------------------------------------------------
+E.  necessity of mu_a >= mu_b :  face point pi_a = r pi_b (r = mu_b/mu_a > 1),
+    third coordinate pi_c -> 1 ; then d/dt ln(pi_a/pi_b) < 0 (-> 0^- as pi_b -> 0)
+      pi_b=1e-02 : pi_a/pi_b = 1.4286 ; d/dt ln(pi_a/pi_b) = -0.008392
+      pi_b=1e-03 : pi_a/pi_b = 1.4286 ; d/dt ln(pi_a/pi_b) = -0.002598
+      pi_b=1e-04 : pi_a/pi_b = 1.4286 ; d/dt ln(pi_a/pi_b) = -0.000820
+      pi_b=1e-05 : pi_a/pi_b = 1.4286 ; d/dt ln(pi_a/pi_b) = -0.000259
+------------------------------------------------------------------------------
+F.  K=3 : lambda~ at the corners vs in the interior
+    (H) pools: 141 ; corners of the chart have lambda~>0 : 141/141
+    (H) pools with an INTERIOR point where lambda~<=0 : 19/141
+      mu=[0.47379 0.4511  0.07511]  min lambda~=-0.007385 at t=0.7902
+      mu=[0.46581 0.10541 0.42878]  min lambda~=-0.000607 at t=0.2409
+      mu=[0.47929 0.04767 0.47303]  min lambda~=-0.017083 at t=0.1809
+    => the boundary (K=3: the two corners) IS repelling, but the
+       interior negativity shows the blanket claim 'lambda~>0 on the chart' is false.
+==============================================================================
+  ALL CHECKS PASS

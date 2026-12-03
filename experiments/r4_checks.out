@@ -1,0 +1,322 @@
+==============================================================================
+A.  P0-1  the blow-up coefficient Lambda of the 13.6' instance
+    (round 3 printed 0.522145; the correct value is 0.348097)
+
+    rbar = [0.12979412, 0.07671622, -1.16234582]   (argmax = 0; e_1 with value 0.07671622 is strictly suboptimal)
+    vertex a = 1, other actions B = [0, 2], kap_G = 1-1/G = 2/3
+    Delta_{q,b} = r_q(a)-r_q(b):
+        q=0  [2.0, 0.0]
+        q=1  [-7.0, -6.0]
+        q=2  [3.0, 6.0]
+
+A1. the reduced flow of the e_1 chart (kap_G INSIDE h, convention 2):
+        y*           = 0.532355750024
+        phi'(y*)     = -0.07786307   (< 0: stable, so Theorem 13.4 applies)
+        Lambda(y*)   = 0.348096622389
+        <y*,dbar>    = 0.551183913105
+        Psi(y*)      = <y*,dbar> Lambda(y*) = 0.191865258467
+        4/Lambda(y*)^2 = 33.011129   (the t^-2 rate constant)
+
+A2. why round 3 got 0.522145:  its h in sect_A5 was defined WITHOUT kap_G.
+        Lambda is LINEAR in kap_G, so the error factor is exactly 1/kap_G = 1.5000000000
+        0.522144933583 / 1.5 = 0.348096622389  (= Lambda(y*) computed above)
+        cross-check with the model-free rate:
+
+A3. rate test on the full pi-flow (start (0.4,0.3,0.3), RK4, no h involved):
+        t=101        1-pi_1=3.590736e-03  eps*t^2=36.406921   4/Lambda^2=33.011129  ratio=1.10287
+        t=1e+04      1-pi_1=3.274527e-07  eps*t^2=32.854244   4/Lambda^2=33.011129  ratio=0.99525
+        t=1e+05      1-pi_1=3.291988e-09  eps*t^2=32.942698   4/Lambda^2=33.011129  ratio=0.99793
+        t=1.01e+06   1-pi_1=3.254175e-11  eps*t^2=32.985695   4/Lambda^2=33.011129  ratio=0.99923
+        t=1e+07      1-pi_1=3.271827e-13  eps*t^2=32.995564   4/Lambda^2=33.011129  ratio=0.99953
+        t=2.02e+07   1-pi_1=8.115730e-14  eps*t^2=33.010828   4/Lambda^2=33.011129  ratio=0.99999
+    -> eps*t^2 -> 4/Lambda^2 = 33.011 (Lambda = 0.348097).  With Lambda = 0.522145
+       the limit would be 14.67, a factor 2.25 off.  This test uses ONLY the ODE.
+==============================================================================
+B.  P0-2  the set {Q/||grad J||^2 < 0} is an OPEN subset of int Delta_3
+    (round 3 wrote: 'the ratio is negative only on the edge pi_2=0, i.e. on a
+     null set', while the same paragraph's own grid min was -8.35)
+
+    interior grid n=150 :  min Q/||grad J||^2 =   -8.348410 at [0.33333, 0.66, 0.00667]
+    interior grid n=400 :  min Q/||grad J||^2 =  -14.867758 at [0.115, 0.8825, 0.0025]
+    interior grid n=800 :  min Q/||grad J||^2 =  -21.427708 at [0.055, 0.94375, 0.00125]
+
+    named interior points:
+        pi=[0.333333, 0.66, 0.006667]  Q/||grad J||^2 =   -8.348410
+        pi=[0.245, 0.75, 0.005]        Q/||grad J||^2 =  -10.040577
+        pi=[0.115, 0.8825, 0.0025]     Q/||grad J||^2 =  -14.867758
+
+    the negative set is OPEN (neighbours of (0.245,0.75,0.005) stay negative):
+        radius 1e-03 : -10.0574  -10.0227  -10.0578  -10.0227   -8.8207  -11.1665
+        radius 5e-03 : -10.1143   -9.9397  -10.1203   -9.9447   -4.4976  edge
+
+    boundary values on the edge pi_2 = 0 (where round 3 claimed negativity 'lives'):
+        pi=[0.995, 0.005, 0.0]     Q/||grad J||^2 =    -77.4802
+        pi=[0.9, 0.1, 0.0]         Q/||grad J||^2 =    -18.2165
+
+    => the negative set has interior points; the minimum keeps decreasing as the
+       grid is refined, so 13.6' is a TRAJECTORY-WISE statement and nothing more.
+==============================================================================
+C.  P0-4  vertex asymptotic of the gradient-related ratio
+    Q = eps^{3/2} Psi_a(y) + O(eps^{5/2}),   ||grad J||^2 = eps^2 G(y) + O(eps^3)
+    Psi_a(y) = <y,dbar> hbar + sum_b y_b^2 dbar_b h_b
+    G(y)     = <y,dbar>^2 + sum_b y_b^2 dbar_b^2
+    at a reduced-flow equilibrium:  y_b h_b = <y^2,h>, hence
+    Psi_a(y*) = <y*,dbar> Lambda(y*).
+
+    --- 13.6' instance -> e_1 (strictly SUBOPTIMAL) ---
+        eps        Q/eps^{3/2}   |gradJ|^2/eps^2 Q/|gradJ|^2    eps^{-1/2}Psi/G y_1      
+        1.00e-02   0.168477      0.515985        3.2656e+00     3.2757          0.575560 
+        9.94e-04   0.179321      0.568088        1.0011e+01     10.0137         0.558124 
+        9.83e-05   0.184568      0.597273        3.1169e+01     31.1693         0.547668 
+        9.97e-06   0.187521      0.614448        9.6630e+01     96.6306         0.541513 
+        9.88e-07   0.189282      0.624872        3.0475e+02     304.7468        0.537807 
+        9.87e-08   0.190325      0.631092        9.5991e+02     959.9116        0.535609 
+        9.78e-09   0.190947      0.634827        3.0419e+03     3041.9157       0.534294 
+        9.86e-10   0.191316      0.637043        9.5631e+03     9563.1445       0.533516 
+        -> Q/|gradJ|^2 ~ eps^{-1/2} Psi/G -> +infinity (J is INCREASING toward rbar(a): <y*,dbar> > 0)
+           When Psi(y*) > 0 the inequality Q >= c|gradJ|^2 holds near the vertex
+           for EVERY c > 0 -- whether or not the vertex is optimal.
+
+    --- 120-degree instance -> e_0 (the WORST vertex) ---
+        eps        Q/eps^{3/2}   |gradJ|^2/eps^2 Q/|gradJ|^2    eps^{-1/2}Psi/G y_1      
+        9.99e-03   -0.454697     6.228020        -7.3039e-01    -0.7265         0.610135 
+        9.90e-04   -0.399363     5.834119        -2.1753e+00    -2.1739         0.648732 
+        9.99e-05   -0.365735     5.566757        -6.5729e+00    -6.5724         0.671633 
+        9.86e-06   -0.345674     5.405872        -2.0367e+01    -20.3665        0.685651 
+        9.90e-07   -0.333699     5.310265        -6.3165e+01    -63.1646        0.694198 
+        9.99e-08   -0.326361     5.251965        -1.9664e+02    -196.6381       0.699507 
+        9.95e-09   -0.321777     5.215669        -6.1848e+02    -618.4838       0.702853 
+        9.97e-10   -0.318915     5.193063        -1.9448e+03    -1944.7543      0.704954 
+        -> Q/|gradJ|^2 ~ eps^{-1/2} Psi/G -> -infinity (J is DECREASING toward rbar(a): <y*,dbar> < 0)
+           When Psi(y*) > 0 the inequality Q >= c|gradJ|^2 holds near the vertex
+           for EVERY c > 0 -- whether or not the vertex is optimal.
+
+    --- the identity Psi_a(y*) = <y*,dbar> Lambda(y*), exact ---
+        13.6' e_1      y*=0.5323557500  Psi=+1.9186525847e-01  <y,dbar>Lambda=+1.9186525847e-01  rel.diff=0.00e+00
+        120deg e_0     y*=0.7085777967  Psi=-3.1400643156e-01  <y,dbar>Lambda=-3.1400643156e-01  rel.diff=0.00e+00
+        120deg e_1     y*=0.3792419526  Psi=+1.5964275000e-01  <y,dbar>Lambda=+1.5964275000e-01  rel.diff=1.74e-16
+        120deg e_2-ish no interior equilibrium
+    (relative difference at rounding level: this is an algebraic identity.)
+
+C2. 1000 random instances testing the two expansions of Theorem 13.7
+    (|A| in {3,4,5}, K in {2,3,4}, eps = 1e-6; we report max |Q/eps^{3/2} - Psi|
+     and max ||gradJ||^2/eps^2 - G|, both of which must be O(eps)):
+        max |Q/eps^{3/2} - Psi|        = 5.275e-06   (max |Psi| = 3.513e+00)
+        max | ||gradJ||^2/eps^2 - G |  = 3.414e-05   (max G     = 1.706e+01)
+        instances where both deviations are <= 50*eps*scale: 1000 / 1000
+    -> no counterexample; the deviations are O(eps) as the theorem states.
+==============================================================================
+D.  P0-6  the Q range of the 120-degree pool, BOTH normalisations
+    convention (3): the reported Q always contains kap_G = 1-1/G.
+
+    G = infinity (population) :  Q      in [-0.471141, +0.185605]  at [0.497, 0.003, 0.5] / [0.003, 0.497, 0.5]
+        Q/kap_G in [-0.471141, +0.185605]   <- this is what round 3 printed as 'Q'
+    G = 3 (finite G)  :  Q      in [-0.314094, +0.123737]  at [0.497, 0.003, 0.5] / [0.003, 0.497, 0.5]
+        Q/kap_G in [-0.471141, +0.185605]   <- this is what round 3 printed as 'Q'
+
+    round 3 report 1.3(d)/1.7 printed [-0.206,+0.081] = Q/kap_G with kap_G = 2/3;
+    report 1.4 used Q WITH kap_G.  Round 4 quotes the WITH-kap_G range for G=3
+==============================================================================
+E.  P1-1  the 120-degree pool: an UNCONDITIONAL global convergence theorem
+    r_1=(1,-1,0), r_2=(0,1,-1), r_3=(-10,0,10), mu=(1/2,3/10,1/5), G=3
+    rbar = (-3/2, -1/5, 17/10): e_0 is the WORST vertex, e_2 the best.
+
+E1. NO INTERIOR EQUILIBRIUM  (exact algebraic certificate, rationals only)
+    F = 0 on int Delta_3  <=>  Phi_0 = Phi_1 = Phi_2.  Since
+    Phi_a - Phi_b = kap sum_q mu_q (r_q(a)-r_q(b))/sigma_q, with u_q := mu_q/sigma_q
+    > 0 this is the LINEAR system  sum_q c_q u_q = 0 :
+        c1 = r.(0)-r.(1) = [2, -1, -10]
+        c2 = r.(1)-r.(2) = [-1, 2, -10]
+    exact solution space (rank 2):   u_1 = u_2 = 10 u_3
+    hence sigma_1 : sigma_2 : sigma_3 = mu_1 : mu_2 : mu_3/10 = 5 : 3 : 20, i.e.
+        sigma_2^2 = (9/25) sigma_1^2 ,    sigma_3^2 = 16 sigma_1^2 .
+    On pi = (s, t, w), w = 1-s-t, the variances are the QUADRATIC forms
+        sigma_1^2 = -s^2+2st+s-t^2+t
+        sigma_2^2 = -s^2-4st+s-4t^2+4t
+        sigma_3^2 = -400s^2-400st+400s-100t^2+100t
+
+    the two conics (obtained by exact interpolation, integers only):
+        E1(s,t) = 25 sigma_2^2 - 9 sigma_1^2 = +91 s^0 t^1 -91 s^0 t^2 +16 s^1 t^0 -118 s^1 t^1 -16 s^2 t^0
+        E2(s,t) =    sigma_3^2 - 16 sigma_1^2 = +84 s^0 t^1 -84 s^0 t^2 +384 s^1 t^0 -432 s^1 t^1 -384 s^2 t^0
+    sanity at pi=(1/3,1/3,1/3):  sigma^2 = [Fraction(2, 3), Fraction(2, 3), Fraction(200, 3)] ,  E1 = 32/3 ,  E2 = 56
+
+    the resultant res_s(E1,E2) is a polynomial in t of degree <= 8; computed
+    EXACTLY from the 4x4 Sylvester determinant at 9 rational values of t and
+    interpolated (all arithmetic in Q):
+        res_s(E1,E2)(t) = -161280000 t^2 +161280000 t^3
+    Its only real roots are t = 0 and t = 1.  Substituting:
+        t=0 :  E1(s,0) = -16 s^2 +16 s +0
+              s=0      -> E1=       0  E2=       0   COMMON ROOT
+              s=1      -> E1=       0  E2=       0   COMMON ROOT
+              s=-1     -> E1=     -32  E2=    -768   
+              s=-51/8  -> E1= -3009/4  E2=  -18054   
+        t=1 :  E1(s,1) = -16 s^2 -102 s +0
+              s=0      -> E1=       0  E2=       0   COMMON ROOT
+              s=1      -> E1=    -118  E2=    -432   
+              s=-1     -> E1=      86  E2=    -336   
+              s=-51/8  -> E1=       0  E2=  -15300   
+    => the only common zeros in the closed triangle are e_2=(0,0,1) [t=0,s=0],
+       e_0=(1,0,0) [t=0,s=1], e_1=(0,1,0) [t=1,s=0]:  all VERTICES.
+       Hence F has NO zero in int Delta_3.  Exact, no floating point.
+
+E2. the edges:  the restricted |A|=2 field
+    edge {0,2} :  d_q = [1, 1, -20]     sum_q mu_q sgn(d_q) = 3/5
+    edge {1,2} :  d_q = [-1, 2, -10]    sum_q mu_q sgn(d_q) = -2/5
+    edge {0,1} :  d_q = [2, -1, -10]    sum_q mu_q sgn(d_q) = 0
+    -> on {0,2} and {1,2} the sum is +3/5 and -2/5 (nonzero), so by Thm 13.5 the
+       restricted flow is nonzero on the whole open edge; pidot is continuous
+       there, so no trajectory can converge to an interior point of those edges.
+    -> on {0,1} the sum is EXACTLY 0: the open edge is a continuum of equilibria.
+
+E3. the degenerate edge {0,1}:  pi = (p, 1-p-s, s),  s = pi_2
+    exact variance identity (checked below):
+        sigma_q^2 = p(1-p) d_q^2 + s e_q(e_q - 2 p d_q) - s^2 e_q^2
+        d_q = r_q(0)-r_q(1) = [2, -1, -10] ,  e_q = r_q(2)-r_q(1) = [1, -2, 10]
+        max |sigma_q^2 - RHS| over 5 states x 3 prompts = 8.88e-15
+    sqrt(p(1-p)) is therefore a COMMON FACTOR, and pidot_0/s has a closed limit:
+        p=0.1 : pidot_0/s = 0.224994294 (s=1e-6), 0.224999962 (s=1e-10);  (3/4)sqrt(p(1-p)) = 0.225000000
+        p=0.3 : pidot_0/s = 0.343689703 (s=1e-6), 0.343693116 (s=1e-10);  (3/4)sqrt(p(1-p)) = 0.343693177
+        p=0.5 : pidot_0/s = 0.374997056 (s=1e-6), 0.375000031 (s=1e-10);  (3/4)sqrt(p(1-p)) = 0.375000000
+        p=0.7 : pidot_0/s = 0.343690227 (s=1e-6), 0.343693145 (s=1e-10);  (3/4)sqrt(p(1-p)) = 0.343693177
+        p=0.9 : pidot_0/s = 0.224995894 (s=1e-6), 0.224999994 (s=1e-10);  (3/4)sqrt(p(1-p)) = 0.225000000
+    -> pidot_0 = s (3/4) sqrt(p(1-p)) (1 + O(s)), which is > 0 on (0,1).
+    the transverse coefficient  c(p) := lim pidot_2/s^2  (sign change at p ~ 0.300):
+        p=0.05 : c = +0.860327 (s=1e-6) / +0.860309 (s=1e-9)
+        p=0.10 : c = +0.500007 (s=1e-6) / +0.500000 (s=1e-9)
+        p=0.20 : c = +0.187503 (s=1e-6) / +0.187500 (s=1e-9)
+        p=0.25 : c = +0.086605 (s=1e-6) / +0.086603 (s=1e-9)
+        p=0.30 : c = +0.000002 (s=1e-6) / +0.000000 (s=1e-9)
+        p=0.35 : c = -0.078620 (s=1e-6) / -0.078621 (s=1e-9)
+        p=0.40 : c = -0.153092 (s=1e-6) / -0.153093 (s=1e-9)
+        p=0.50 : c = -0.299999 (s=1e-6) / -0.300000 (s=1e-9)
+        p=0.70 : c = -0.654653 (s=1e-6) / -0.654654 (s=1e-9)
+        p=0.90 : c = -1.500005 (s=1e-6) / -1.500000 (s=1e-9)
+
+    SIGN STRUCTURE on R = {0 < s <= p <= 1/2} (what a proof of Lemma 13.12 needs):
+    pidot_0 = p [ p(1-p) Phi_0 - (1-p-s)^2 Phi_1 - s^2 Phi_2 ].
+        Phi_0 > 0 everywhere on R : violations = 0 ; range [+0.005200, +1.610166]
+        Phi_1 < 0 everywhere on R : violations = 0 ; range [-0.383413, -0.003012]
+        Phi_2 : range [-0.378220, +0.619155]  (bounded, sign not fixed)
+    => the first two terms of pidot_0 are nonnegative, the third is >= -0.58 s^2,
+       while the first two are Theta(s sqrt(p(1-p))) = Omega(s sqrt(p)); compare
+       0.58 s^2 with 0.75 s sqrt(p(1-p)) at s <= p:  ratio <= 0.58 p / 0.75 <= 0.39.
+       This reduces Lemma 13.12 to two sign statements and one bound, all of which
+       are stated as (verified, not certified) inequalities in the write-up.
+
+E4. the three vertex charts
+    --- vertex e_0 (other actions [1, 2]) ---
+        y*=0.7085777967  phi'=-0.03340870  Lambda=+0.1693942176  STABLE (attracting)
+        Lambda range (1e-7,1-1e-7): [+0.00000007, +0.79999981]; Lambda(0+)=+0.800000 Lambda(1-)=+7.500e-10
+    --- vertex e_1 (other actions [0, 2]) ---
+        y*=0.3792419526  phi'=+0.08491280  Lambda=-0.2325710386  unstable
+        Lambda range (1e-7,1-1e-7): [-0.53333318, -0.00000007]; Lambda(0+)=-0.533333 Lambda(1-)=-7.500e-10
+    --- vertex e_2 (other actions [0, 1]) ---
+        no interior equilibrium; phi(1e-7)=+2.6667e-08 phi(1-1e-7)=+4.0000e-08
+        Lambda range (1e-7,1-1e-7): [-0.79999981, +0.53333318]; Lambda(0+)=+0.533333 Lambda(1-)=-8.000e-01
+        e_0: stable equilibrium, Lambda = 0.169 > 0  -> attracting (Thm 13.4)
+        e_1: one UNSTABLE equilibrium, Lambda < 0 everywhere -> not attracting
+        e_2: no equilibrium, phi > 0 everywhere, Lambda(1-) = -0.800 -> not attracting
+
+E5. the corner region that kills e_1:  {0 < pi_2 <= pi_0 <= 1/2}
+    in the e_1 chart, y_1 = pi_0/(pi_0+pi_2) -> 1 means pi_2/pi_0 -> 0, so the
+    trajectory enters {pi_2 <= pi_0}; there pidot_0 > 0, so pi_0 increases and
+    cannot tend to 0 (which convergence to e_1 would require).
+    min of pidot_0/(s sqrt(p(1-p))) on the region (grid, 3 deltas): +0.173497 at [0.3175, 0.31502]
+    => strict positivity; combined with E3 no trajectory converges to the open
+       edge {0,1} and none converges to e_1.
+
+E6. numerical global check (10 named + 300 random starts, RK4, horizon 3e4)
+    limit vertices: {0: 310}  (310 starts)
+    (numerics only; the proof is E1-E5.  Note the integrator matters: an
+     under-resolved run can report a wrong vertex, see review-r4 sect 2.9.)
+==============================================================================
+F.  P1-2  the conjecture 'global positivity => optimal': counterexample search
+
+    Operational form (sect C): near every vertex
+        Q/||grad J||^2 ~ eps^{-1/2} Psi_a(y)/G(y),   Psi_a(y*) = <y*,dbar> Lambda(y*),
+    so 'Q >= c||grad J||^2 on the closed simplex' is, to leading order, the
+    requirement  Psi_a >= 0  on all three vertex charts.  Conjecture: then the
+    only attracting vertex is the optimal one.
+
+    search 1: 3000 random pools, |A| = K = 3, G = 3
+    non-degenerate STABLE suboptimal vertex charts found:            648
+    of these, charts with the whole 40x40 grid ratio positive:       172
+    best grid-min +0.839222 at e_0, y*=0.011179; refinement kills it.
+    => no global counterexample found (consistent with review-r4 sect 2.3).
+
+    search 2: pool families with an attracting suboptimal vertex, split by the
+    sign of <y*,dbar> (the conjecture's hypothesis fails when this is < 0):
+    attracting suboptimal charts with <y*,dbar> > 0 : 21
+    attracting suboptimal charts with <y*,dbar> < 0 : 75  (hypothesis already fails)
+
+    search 3: are the near-misses degenerate (y* -> 0 or 1)?
+    That is what the 3000-pool scan shows: every pool whose coarse grid is
+    positive has y* at the boundary of the chart, where G(y*) -> 0 and the
+    expansion of sect C degenerates (Lemma 13.6c territory).
+    => status: CONJECTURE (not proved, not refuted by 3000 random pools).
+==============================================================================
+G.  P1-4  general |A|, K: the blow-up theorem and its open-set version
+
+G1. the theorem of proof/13 sect 13.10 holds for ARBITRARY |A| and K:
+    eps = 1-pi_a, y = pi_{-a}/eps in Delta_{|A|-2},
+    h_b = kap sum_q mu_q Delta_qb / s_q(y),  Lambda = <y,h> + <y^2,h>,
+    deps/dtau = -Lambda(y)+O(sqrt(eps)),
+    dy_b/dtau = -y_b(y_b h_b - <y^2,h>) + O(eps),   dtau = eps^{1/2} dt.
+    |A| = 3 is the only case in which the transverse flow is one-dimensional.
+    Verification that the derivation never uses |A| = 3: run |A| = 4, K = 5 and
+    compare the finite-difference d/dtau with the formula.
+    |A|=3 K=3 :  dy_1/dtau measured +0.06494616   formula +0.06494615   rel.err 2.5e-07
+    |A|=4 K=5 :  dy_1/dtau measured +0.02096444   formula +0.02096445   rel.err 2.5e-07
+    |A|=5 K=2 :  dy_1/dtau measured -0.02544375   formula -0.02544371   rel.err 1.7e-06
+    (relative error O(sqrt(eps)) = 3e-3: the remainder is O(eps) in d/dtau.)
+
+G2. open-set version of Proposition 13.9 by the implicit function theorem
+    base point: y* = 0.7085777967, phi'(y*) = -0.03340870, Lambda(y*) = +0.16939422
+    Lipschitz data: |dphi/dmu_q| <= 0.1377 ,  |dphi/dr_q(a)| <= 0.0154
+    (a GLOBAL rescale r_q -> c_q r_q has derivative exactly 0: the flow is
+     invariant under per-prompt positive rescaling, because Delta/s is scale free.)
+    Quantitative IFT: the hyperbolic zero persists, with Lambda >= Lambda_0/2,
+    for   ||mu - mu_0||_inf <= 6.067e-02   and   max_{q,a}|dr_q(a)| <= 5.412e-01
+    -> an explicit OPEN set of (mu, sigma) on which the strictly suboptimal vertex
+       e_0 is attracted with rate 4/Lambda^2 t^2.  'One instance' becomes 'a ball'.
+
+G3. the one-hot family r_q = sigma_q e_q :  sigma_q(pi) = sigma_q sqrt(pi_q(1-pi_q)),
+    so Phi is INDEPENDENT of the sigma_q (they cancel).  Check:
+        sigma=[1.333, 2.405, 1.795] :  max|F(sigma)-F(1)| = 2.08e-17
+        sigma=[2.614, 2.69, 0.729] :  max|F(sigma)-F(1)| = 1.39e-17
+        sigma=[0.546, 3.431, 1.408] :  max|F(sigma)-F(1)| = 1.73e-17
+    and sigma_q = sqrt(pi_q(1-pi_q)) * sigma_q exactly:
+        [0.27304399, 1.5723467, 0.56309562]
+        [0.5, 0.45825757, 0.4]
+==============================================================================
+H.  P0-8  Vershynin HDP 4.6.1: the K factor and the log threshold
+
+    Tail form used (K = dim M = number of prompts, kappa = sub-gaussian norm):
+      Pr{ ||M - I||_2 > C kappa^2 max(delta,delta^2) } <= 2K e^{-d t^2/2},
+      delta = sqrt(K/d) + t.
+    The factor 2K = 2 x dimension is the one round 3 dropped; it is not a
+    constant and cannot be absorbed.
+
+    K= 5 kappa_0=2 : c_0=0.942809  d >= 4K/c_0^2 = 22.5
+        delta=0.05 : 8 log(2K/delta)/c_0^2 = 47.7  ->  d_min = 47.7
+        delta=0.01 : 8 log(2K/delta)/c_0^2 = 62.2  ->  d_min = 62.2
+    K= 5 kappa_0=4 : c_0=0.800000  d >= 4K/c_0^2 = 31.2
+        delta=0.05 : 8 log(2K/delta)/c_0^2 = 66.2  ->  d_min = 66.2
+        delta=0.01 : 8 log(2K/delta)/c_0^2 = 86.3  ->  d_min = 86.3
+    K=10 kappa_0=2 : c_0=0.942809  d >= 4K/c_0^2 = 45.0
+        delta=0.05 : 8 log(2K/delta)/c_0^2 = 53.9  ->  d_min = 53.9
+        delta=0.01 : 8 log(2K/delta)/c_0^2 = 68.4  ->  d_min = 68.4
+    K=10 kappa_0=4 : c_0=0.800000  d >= 4K/c_0^2 = 62.5
+        delta=0.05 : 8 log(2K/delta)/c_0^2 = 74.9  ->  d_min = 74.9
+        delta=0.01 : 8 log(2K/delta)/c_0^2 = 95.0  ->  d_min = 95.0
+
+    the step max(delta,delta^2) = delta: with t = c_0/2 and d >= 4K/c_0^2,
+    delta = sqrt(K/d) + t <= c_0/2 + c_0/2 = c_0 <= 1, since c_0 = 2sqrt(kappa)/(kappa+1) <= 1;
+    hence delta^2 <= delta.  Round 3 justified this by 't <= 2', which is not the point.
+
+    net:  Pr <= 2K e^{-d c_0^2/8}   (round 3 had 2e^{-dc_0^2/8}: K times too strong).
+    numbers for K = 5, kappa_0 = 2 (c_0 = 0.9428):
+        d= 20 : 2K e^{-d c_0^2/8} = 1.084e+00   (round-3 claim 2.167e-01)
+        d= 23 : 2K e^{-d c_0^2/8} = 7.765e-01   (round-3 claim 1.553e-01)
+        d= 40 : 2K e^{-d c_0^2/8} = 1.174e-01   (round-3 claim 2.349e-02)
+        d= 60 : 2K e^{-d c_0^2/8} = 1.273e-02   (round-3 claim 2.545e-03)

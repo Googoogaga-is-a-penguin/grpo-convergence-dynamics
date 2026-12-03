@@ -1,0 +1,40 @@
+==============================================================================
+R25  (T3)-K=3 : M_Theta, g0, eps_1   (review-r15 corrected)
+  0. Theta(0,y) + kappa_G Phi(y) = 0   (need 0)
+     Phi(0) = -3/10 ; Phi(1) = 1/5
+  1. rationalisation identities: residual = 0 , 0  (need 0, 0)
+     closed form of Theta : max dev over 5x5 grid at 50 digits = 1.67e-51
+     cf vs (Theta-Theta_0)/s^2 : max dev = 2.78e-47
+  2. inf|Phi| on {|y-y*|>=1/10} (corners included), interval certificate
+     boxes: 6000 ;  inf|Phi| >= 0.06430156  (box [0.709085,0.709182])
+  3. fixed point  s_max = sqrt(eps_1),  eps_1 = kappa_G inf|Phi| / M_Theta(s_max)
+     iter 0: s <= 0.300000  M_Theta <= 0.103564  eps_1 = 0.413923  sqrt(eps_1) = 0.643369
+     iter 1: s <= 0.643369  M_Theta <= 0.120937  eps_1 = 0.354464  sqrt(eps_1) = 0.595369
+     iter 2: s <= 0.595369  M_Theta <= 0.116738  eps_1 = 0.367212  sqrt(eps_1) = 0.605981
+     iter 3: s <= 0.605981  M_Theta <= 0.117585  eps_1 = 0.364569  sqrt(eps_1) = 0.603796
+     iter 4: s <= 0.603796  M_Theta <= 0.117407  eps_1 = 0.365121  sqrt(eps_1) = 0.604252
+     final box: s in [0, 0.6050] (eps <= 0.366025), 16x200 boxes
+     sup |(Theta-Theta_0)/eps| <= 0.117505  (upward-rounded 0.117505)
+  4. eps_1 = kappa_G inf|Phi| / M_Theta = 0.364816
+     consistency: eps_1 = 0.364816 <= s_max^2 = 0.366025  ->  True
+  5. g(s,y) = -d eps/dt / eps^{3/2} : interval certificate (8-term form, no cancellation)
+      16 x 200 boxes : inf g >= 0.059393
+      32 x 200 boxes : inf g >= 0.073970
+     128 x 200 boxes : inf g >= 0.085100
+     256 x 400 boxes : inf g >= 0.087923
+     certificate 256x400: 0.087923 -> g0 = 0.087 (floor) ; numerical grid min = 0.090750
+     s_max = 0.605000 ;  s_max^2 = 0.366025 ;  sqrt(eps_1) = 0.604000 ;  eps_1 = 0.364816
+  6. Lambda(y*) by interval Newton
+     Phi(0.60) in [-0.0058878943657098398308001824, -0.0058878943657098398308001814] ; Phi(0.62) in [0.0070680438390251984144528141, 0.0070680438390251984144528142]  (sign change: True)
+     Phi'(bracket) in [0.6441294115588666175765579831052632, 0.6513859264912952829238044895806452]  (strictly positive: True)
+     0 in Phi(Y): True   (Phi(Y) in [-2.249170220795827048063591298047854E-28, 2.248921888610926667722904178837185E-28])
+     y* in [0.6090854666436671263099034181946156,
+            0.6090854666436671263099034185272802]
+     width(y*) = 3.327e-28
+     Lambda in [0.1408218998442414788824417382389908, 0.1408218998442414788824417392627776]  (width 1.024e-27)
+     4/Lambda^2 in [201.7063604138700836919274139910667, 201.7063604138700836919274169239104]  (width 2.933e-24)
+==============================================================================
+  sup M_Theta = 0.117505 ;  g0 = 0.087 ;  s_max = 0.605000 (s_max^2 = 0.366025)
+  fixed-point eps_1 = 0.364816 (only used to choose s_max) ; theorem eps_1 = s_max^2 = 0.366025
+  Lambda(y*) in [0.1408218998442414788824417382389908, 0.1408218998442414788824417392627776]
+  => for every pi(0) with 1-pi_a(0) < 0.366025 :  pi(t)->e_a , 1-pi_a ~ 4/(Lambda^2 t^2), 4/Lambda^2 in [201.7063604138700836919274139910667, 201.7063604138700836919274169239104]

@@ -1,0 +1,284 @@
+==============================================================================
+A.  P0-1: the round-2 'gradient lower bound' is false, and so is Thm 13.6
+
+A1. refutation of  ||grad J||^2 >= gap^2 eps^2  (exact rationals)
+   eps=1/10      ||grad J||^2 = 0.5           gap^2 eps^2 = 1.0           ratio = 0.5
+   eps=1/100     ||grad J||^2 = 0.005         gap^2 eps^2 = 0.01          ratio = 0.5
+   eps=1/1000    ||grad J||^2 = 5.0e-5        gap^2 eps^2 = 0.0001        ratio = 0.5
+   -> ratio = 1/2 for every eps: the inequality fails by a constant factor.
+   plateau case rbar=(0,0,10), y=e_1, pi=(1-eps,eps,0):
+      ||grad J||^2 = 0.0  (exactly 0) while gap = 10  -> even the constant 1/2 is lost
+
+A2. the correct expansion: ||grad J||^2 = eps^2*G(y) + O(eps^3),
+    G(y) = <y,dbar>^2 + sum_b y_b^2 dbar_b^2
+    y=(0.37, 0.63)  G(y)=10.5306260000
+      eps=1e-02   ||grad J||^2/eps^2 = 10.3345665287   (minus G(y)) = -1.9606e-01   /eps = -19.6059
+      eps=1e-03   ||grad J||^2/eps^2 = 10.5109339836   (minus G(y)) = -1.9692e-02   /eps = -19.6920
+      eps=1e-04   ||grad J||^2/eps^2 = 10.5286559377   (minus G(y)) = -1.9701e-03   /eps = -19.7006
+      eps=1e-05   ||grad J||^2/eps^2 = 10.5304289852   (minus G(y)) = -1.9701e-04   /eps = -19.7015
+    -> the residual divided by eps stays O(1): the error really is O(eps^3).
+
+A3. COUNTEREXAMPLE to Theorem 13.6 ('positive branch excludes suboptimal vertices').
+    instance: |A|=3, K=3, r_1=(-1,1,1), r_2=(3,-4,2), r_3=(-1,2,-4),
+              mu=(0.2285926,0.28244853,0.48895887), G=3
+    rbar = [0.129794, 0.076716, -1.162346]   argmax = 0   ->  e_1 (value 0.07671622) is STRICTLY suboptimal, gap = 0.05307790
+    theta-flow marched to pi = [0.0, 1.0, 0.0]   (i.e. e_1)
+    min over the trajectory of  Q/||grad J||^2 = 0.20825  (positive!)
+    (restricted to ||grad J||^2 > 1e-9; for pi_0 -> 0 the ratio is 0/0 numerically)
+    max over the trajectory                    = 48.11941  (=48.119405)
+    J(t) increased from -0.27377 to 0.07672  (monotone in the data).
+    -> Q >= c||grad J||^2 holds along the whole trajectory with c = 0.2082,
+       yet the trajectory converges to a strictly suboptimal vertex.
+       (limit direction: the reduced flow of the e_1 chart has a STABLE
+        equilibrium with Lambda = 0.5221 > 0 -- see A5 below.)
+    min of Q/||grad J||^2 over an interior grid (n=150): -8.34841 at [0.3333, 0.66, 0.0067]
+    (the ratio is negative only on the edge pi_2=0, i.e. on a null set:
+       pi=[0.995, 0.005, 0.0]  Q/||grad J||^2 = -77.4802
+       pi=[0.9, 0.1, 0.0]  Q/||grad J||^2 = -18.2165
+
+A4. the plateau mechanism (why the vertex analysis has a marginal case)
+    at a vertex chart with support on the tie set, d rbar_b = 0 and
+    Lambda(e_b) = 2 h_b(e_b); stability of the reduced-flow vertex e_b
+    <=> h_b(e_b) <= 0  <=>  Lambda(e_b) <= 0  -> eps is non-decreasing.
+    A3 instance (attracting vertex e_1):
+       b=0: dbar_b = -0.05308   h_b(e_b) = +0.43510   Lambda(e_b) = +0.87021
+       b=2: dbar_b = +1.23906   h_b(e_b) = +0.20651   Lambda(e_b) = +0.41302
+    120-deg instance, vertex e_1 (marginal):
+       b=0: dbar_b = +1.30000   h_b(e_b) = +0.00000   Lambda(e_b) = +0.00000
+       b=2: dbar_b = -1.90000   h_b(e_b) = -0.40000   Lambda(e_b) = -0.80000
+    -> in the A3 instance dbar != 0 on the support, so the 'plateau' case is
+       NOT the mechanism of the counterexample: the counterexample is a genuine
+       attracting interior equilibrium of the reduced flow.
+
+A5. that instance in its e_1 chart: the reduced flow has a STABLE interior
+    equilibrium with Lambda > 0, which is exactly the criterion of Thm 13.4
+    stable equilibrium at y* = 0.53235575   Lambda(y*) = 0.522145   phi'(y*) = -0.116795
+    (phi' < 0 -> attracting, Lambda > 0 -> eps decreases like 4/(Lambda^2 t^2):
+     so Theorem 13.4 correctly predicts attraction to the suboptimal vertex e_1,
+     and the 'positive branch' hypothesis of Theorem 13.6 does not prevent it.)
+==============================================================================
+B.  P0-2: report 1.8 (the delta_hull dictionary) is false for non-uniform pi
+
+B1. the reviewer's counterexample, exactly as stated in reviews/review-r3.md
+    |A|=3, pi=(0.98,0.01,0.01), G=3, v_1=(0,10,0), v_2=(0,0,10), v_3=(1/sqrt(.98),0,0)
+    ||v_1||_pi = 1.0 , ||v_2||_pi = 1.0 , ||v_3||_pi in [1.0,1.0]
+    <v_1,v_2>_pi=0, <v_1,v_3>_pi=0, <v_2,v_3>_pi=0 -> mutually orthogonal,
+    so the pi-orthogonal projection of 0 is the centroid, ||centroid||_pi = 1/sqrt3:
+    delta_hull = 0.57735027
+    min over mu in Delta_3 of ||E[g]||_pi = 0.00471405  (attained at mu=[0.5, 0.5, 0.0])
+    (1-1/G)*delta_hull              = 0.38490018
+    ratio                            = 0.01225   < 1  -> the bound in report 1.8 is FALSE
+    (the round-2 display also confused the Euclidean pairing with <.,.>_pi:
+     dJ/dH = <grad J, E[g]> is Euclidean, while <grad J,E[g]>_pi = dJ/dH/|A| for
+     uniform pi only -- see B3 below.)
+
+B2. the corrected statements, machine-checked on random pools
+    exact   : E[g] = (1-1/G) D vbar ,  vbar = sum_q mu_q v_q
+    exact   : E[g] = 0  <=>  0 in conv{v_q}      (D invertible)
+    quant   : ||E[g]||_pi >= (1-1/G) pi_min delta_hull
+              |dJ/dH|   >= (1-1/G) pi_min delta_hull ||dbar||_{pi^2} |cos phi|
+    2000 random pools, worst ratio  ||E[g]||_pi / [(1-1/G) pi_min delta_hull] = 1.0007
+    2000 random pools, worst ratio  |dJ/dH| / [bound of B2]                  = 1.4152
+    (both >= 1: the pi_min-corrected bound is valid; the pi_min-free one is not, cf. B1)
+
+B3. the two inner products (why the round-2 display is a mixed notation)
+    dJ/dH = <grad J,E[g]> (Euclidean) = -0.05894810
+    <grad J,E[g]>_pi                  = -0.02434649
+    ratio = 0.413016   (equals |A|^-1 only when pi is uniform)
+==============================================================================
+C.  P0-3: the finite-G table, computed here and nowhere else
+    instance: |A|=3, pi uniform, r_1=(1,-1,0), r_2=(0,1,-1), r_3=10(-1,0,1),
+              mu=(1/2,3/10,1/5), sample std weight w=1/s, delta=0.
+    (sigma_q = sqrt(2/3)*(1,1,10); the second column multiplies dJ/dH by
+     3/sqrt(2/3)=3.6742346 to quote it in the sigma=(3,3,30) normalisation.)
+    population dJ/dH in THIS scale = -0.078928002823  ; times 3.6742346 = -0.29 (= -29/100)
+
+      G     dJ/dH (rational interval)          x 3.6742346  /3 (=<grad J,Eg>_pi)  cos_pi   | rounded to 6 dp: dJ/dH , /3
+      2   [-0.042962962963, -0.042962962963]   -0.157856006   -0.052618669   -0.6810815188   | -0.157856  -0.052619
+      3   [-0.0580454261175, -0.0580454261175]   -0.213272514   -0.071090838   -0.6810815188   | -0.213273  -0.071091
+      4   [-0.0647325786309, -0.0647325786309]   -0.237842681   -0.079280894   -0.6810815188   | -0.237843  -0.079281
+      6   [-0.0703712344306, -0.0703712344306]   -0.258560425   -0.086186808   -0.6810815188   | -0.258560  -0.086187
+      8   [-0.072783318388, -0.072783318388]   -0.267422988   -0.089140996   -0.6810815188   | -0.267423  -0.089141
+     10   [-0.0741253720823, -0.0741253720823]   -0.272354008   -0.090784669   -0.6810815188   | -0.272354  -0.090785
+     16   [-0.0760206265222, -0.0760206265222]   -0.279317617   -0.093105872   -0.6810815188   | -0.279318  -0.093106
+     32   [-0.0775091548484, -0.0775091548484]   -0.284786820   -0.094928940   -0.6810815188   | -0.284787  -0.094929
+    cos_pi = -0.6810815188 for every G: E[g_q] = k_G v_q exactly (Thm 15.5).
+
+    independent cross-check by enumerating ORDERED tuples (float, G<=6):
+      G= 2  tuples=     9   dJ/dH*3.6742346 = -0.157856006
+      G= 3  tuples=    27   dJ/dH*3.6742346 = -0.213272514
+      G= 4  tuples=    81   dJ/dH*3.6742346 = -0.237842681
+      G= 6  tuples=   729   dJ/dH*3.6742346 = -0.258560425
+==============================================================================
+D.  P0-4: the blow-up time is d tau = eps^{1/2} dt, i.e. d/dtau = eps^{-1/2} d/dt
+    instance r=((0,1,-2),(1,0,-1.5),(-1,2,0)), mu=1/3, G=3, y=(0.4,0.6)
+    h = (-0.34901860, 0.42988451)   <y,h> = 0.11832327   <y^2,h> = 0.09891545   Lambda = 0.21723871
+    predicted dy_1/dtau (Prop 13.2) = +0.09540916
+    predicted dlog eps/dtau         = -0.21723871
+    replicator (sage) dy_1/dtau     = -0.18693675   (wrong sign)
+    full ODE, finite differences with d/dtau = eps^{-1/2} d/dt:
+      eps=1e-04 : dy_1/dtau(full) = +0.09541103   (Prop 13.2 = +0.09540916, err/eps = +0.0187)
+      eps=1e-05 : dy_1/dtau(full) = +0.09540934   (Prop 13.2 = +0.09540916, err/eps = +0.0187)
+      eps=1e-06 : dy_1/dtau(full) = +0.09540917   (Prop 13.2 = +0.09540916, err/eps = +0.0187)
+      eps=1e-07 : dy_1/dtau(full) = +0.09540916   (Prop 13.2 = +0.09540916, err/eps = +0.0187)
+      eps=1e-04 : dlog(eps)/dtau(full) = -0.21720407   (Prop 13.2 = -0.21723871)
+      eps=1e-05 : dlog(eps)/dtau(full) = -0.21723525   (Prop 13.2 = -0.21723871)
+      eps=1e-06 : dlog(eps)/dtau(full) = -0.21723837   (Prop 13.2 = -0.21723871)
+      eps=1e-07 : dlog(eps)/dtau(full) = -0.21723868   (Prop 13.2 = -0.21723871)
+    (using d tau = eps^{-1/2} dt would give a value multiplied by 1/eps ->
+     O(1/eps) too large: that is the sign/scaling error of the round-2 text.)
+==============================================================================
+E.  P0-6: the exact Cov(N, delta_G) identity
+    N = (1/G) sum_i (X_i-Xbar) S_i ,  delta_G = shat^2 - sigma^2 ,  u = Pi r
+    w_3 = Pi(x^3) - sigma^2 u
+    exact:  Cov(N,delta_G) = ((G-1)/G^3) [ G w_3 - Pi(x^3) + 3 sigma^2 u ]
+    round-2 claim: Cov(N,delta_G) = ((G-1)^2/G^3) w_3     <-- false
+    A=3 G=3 pi=['1/3', '1/3', '1/3'] r=['1', '0', '-1']
+      a=0  brute=  0.04938272   exact identity=  0.04938272   round-2=  0.01646091   OK
+      a=1  brute=  0.00000000   exact identity=  0.00000000   round-2=  0.00000000   OK
+      a=2  brute= -0.04938272   exact identity= -0.04938272   round-2= -0.01646091   OK
+      -> identity verified exactly ; round-2 formula wrong
+    A=3 G=4 pi=['1/3', '1/3', '1/3'] r=['1', '0', '-1']
+      a=0  brute=  0.03645833   exact identity=  0.03645833   round-2=  0.01562500   OK
+      a=1  brute=  0.00000000   exact identity=  0.00000000   round-2=  0.00000000   OK
+      a=2  brute= -0.03645833   exact identity= -0.03645833   round-2= -0.01562500   OK
+      -> identity verified exactly ; round-2 formula wrong
+    A=2 G=4 pi=['2/5', '3/5'] r=['3', '-2']
+      a=0  brute=  0.84375000   exact identity=  0.84375000   round-2=  0.16875000   OK
+      a=1  brute= -0.84375000   exact identity= -0.84375000   round-2= -0.16875000   OK
+      -> identity verified exactly ; round-2 formula wrong
+    A=3 G=4 pi=['1/2', '1/3', '1/6'] r=['2', '-1', '-3']
+      a=0  brute=  0.46245660   exact identity=  0.46245660   round-2=  0.13541667   OK
+      a=1  brute=  0.12340856   exact identity=  0.12340856   round-2=  0.26215278   OK
+      a=2  brute= -0.58586516   exact identity= -0.58586516   round-2= -0.39756944   OK
+      -> identity verified exactly ; round-2 formula wrong
+
+    consequence: -(1/(2 sigma^3)) Cov(N,delta_G) = -w_3/(2 G sigma^3) + O(G^-2),
+    so the THREE-term expansion of Thm 15.6 is unchanged (only the
+    intermediate display was wrong).
+    check of the leading coefficient: ((G-1)/G^3)*G w_3 / w_3 ~ 1/G:
+      G= 4 : ((G-1)/G^2) = 0.187500  vs  ((G-1)^2/G^3) = 0.140625
+      G= 8 : ((G-1)/G^2) = 0.109375  vs  ((G-1)^2/G^3) = 0.095703
+      G=16 : ((G-1)/G^2) = 0.058594  vs  ((G-1)^2/G^3) = 0.054932
+==============================================================================
+F.  P0-7: Theorem 12.2(c) with a FIXED kappa = 1 gives the constant 1/4
+    E sin^2 >= (1-o(1)) c_- / (4 N ||m||^2)   provided  N||m||^2 -> infinity
+    (the round-2 text took kappa_N -> infinity, which does not close, and
+     dropped a square root in the tail term.)
+    Monte-Carlo sanity check (Gaussian location model, A=4, Sigma=I,
+    ||m||=0.2, N samples; 20000 replications):
+      N=  25 : Monte-Carlo E sin^2 = 0.640452   1/(4N||m||^2) = 0.250000   ratio = 2.562
+      N= 100 : Monte-Carlo E sin^2 = 0.425723   1/(4N||m||^2) = 0.062500   ratio = 6.812
+      N= 400 : Monte-Carlo E sin^2 = 0.165389   1/(4N||m||^2) = 0.015625   ratio = 10.585
+    (ratio > 1: the 1/4 constant is a valid but not sharp lower bound.)
+==============================================================================
+G.  P0-8: the (S2) margin numbers of report 1.7
+    120-deg instance: M_qr = <v_q,v_r>_{pi^2} with pi uniform, |A|=3
+      M_qq = 1/3 ,  M_qr = -1/6  (q!=r)
+    normalised Mhat_qr = M_qr/sqrt(M_qq M_rr) = -1/2 ,  Mhat_qq = 1
+    K=2 threshold (Cor 14.4): |M_qr| <= 2 sqrt(s_q s_r)/(s_q+s_r) * M_qq  (M_qq=M_rr=1/3)
+      sigma=(3,3): normalised threshold = 1.000000  (|Mhat|=0.5 -> margin x2.000)
+                     unnormalised threshold = 0.333333 (|M|=1/6=0.166667 -> margin x2.000)
+      sigma=(3,30): normalised threshold = 0.574960  (|Mhat|=0.5 -> margin x1.150)
+                     unnormalised threshold = 0.191653 (|M|=1/6=0.166667 -> margin x1.150)
+    -> the round-2 text compared |M_qr|=1/6 with the NORMALISED thresholds 1
+       and 0.575, i.e. two different normalisations; the true margins are 2
+       (for the (3,3) pair) and 1.15 (for the (3,30) pairs), not 3.4.
+    the three 2x2 principal minors of S (exact):
+      det S[0,1] = 3/4
+      det S[0,2] = 39/16
+      det S[1,2] = 39/16
+      det S = -243/16  ->  S is NOT psd; the negativity comes from det alone
+==============================================================================
+H.  P1-1: the 120-degree instance -- what is proved and what is not
+    r_1=(1,-1,0), r_2=(0,1,-1), r_3=(-10,0,10), mu=(1/2,3/10,1/5), G=3
+    rbar = (-1.5,-0.2,1.7): e_0 is the WORST vertex, e_2 the best.
+    rbar = [-1.5, -0.2, 1.7]
+
+H1. the flow is a 'double replicator':  pidot_a = pi_a (pi_a Phi_a - <Phi>_{pi^2})
+    with Phi_a = (1-1/G) sum_q mu_q (r_q(a)-rbar_q)/sigma_q   (F = D Phi is the DRIFT,
+    and pidot = Pi F, so pi^T F = <Phi>_{pi^2} != 0: this is NOT a replicator flow.)
+      pi=[0.333, 0.333, 0.333]    max|pi_a(Phi_a-<Phi>) - PiF_a| = 1.0e-17 ; pi^T F = -0.0000 = <Phi>_{pi^2} ? yes
+      pi=[0.5, 0.3, 0.2]          max|pi_a(Phi_a-<Phi>) - PiF_a| = 0.0e+00 ; pi^T F = 0.0192 = <Phi>_{pi^2} ? yes
+      pi=[0.05, 0.6, 0.35]        max|pi_a(Phi_a-<Phi>) - PiF_a| = 6.9e-18 ; pi^T F = -0.0327 = <Phi>_{pi^2} ? yes
+
+H2. the three vertex charts (1-D reduced flows)
+    chart e_0 (other actions [1, 2]): 1 interior equilibrium(s)
+       y* = 0.7085777967   Lambda = +0.1693942176   phi' = -0.033409   STABLE
+       Lambda range on (0,1): [+0.00000075, +0.79999810] ; endpoints Lambda(0+)=+0.800000 Lambda(1-)=+7.50e-10
+       phi(1e-6)=+4.000e-07  phi(1-1e-6)=-2.250e-13
+    chart e_1 (other actions [0, 2]): 1 interior equilibrium(s)
+       y* = 0.3792419526   Lambda = -0.2325710386   phi' = +0.084913   unstable
+       Lambda range on (0,1): [-0.53333182, -0.00000075] ; endpoints Lambda(0+)=-0.533333 Lambda(1-)=-7.50e-10
+       phi(1e-6)=-2.667e-07  phi(1-1e-6)=+5.250e-13
+    chart e_2 (other actions [0, 1]): 0 interior equilibrium(s)
+       Lambda range on (0,1): [-0.79999810, +0.53333182] ; endpoints Lambda(0+)=+0.533333 Lambda(1-)=-8.00e-01
+       phi(1e-6)=+2.667e-07  phi(1-1e-6)=+4.000e-07
+    => e_0: stable interior equilibrium y*=0.7085777967, Lambda=0.1693942176 > 0
+       (Therm 13.4 => e_0 attracts, 1-pi_0 ~ 4/Lambda^2 t^2 = 139.40/t^2)
+       e_1: Lambda <= -1e-6 on the whole open chart, =0 only at the marginal vertex
+            => eps = 1-pi_1 is non-decreasing in tau => e_1 is NOT attracting.
+       e_2: phi > 0 everywhere, y->1 where Lambda -> -1.2 < 0 => NOT attracting.
+
+H3. why the naive global routes fail (this is what blocks an unconditional thm)
+    (a) Q = dJ/dH is NOT of one sign: range [-0.205580, +0.080588]  (pop. values)
+        at [0.005, 0.495, 0.5] (max) and [0.495, 0.005, 0.5] (min) -> J is not monotone.
+    (b) pidot_0 is NOT of one sign either: min = -6.5994e-04 at [0.02, 0.19, 0.79]
+    => neither J nor pi_0 is a global Lyapunov function; a proof of global
+       convergence needs a third device.  We do NOT have one (see report 6).
+
+H4. numerical global run (theta-flow, RK4 with step ~ 5% of min pi):
+      t=1.17836    pi=(0.366822065,0.312288243,0.320889692) J=-0.06717827 1-pi_0=6.3318e-01 139.40/t^2=1.0039e+02 ratio=0.0063
+      t=10.082     pi=(0.659247758,0.169487872,0.171264370) J=-0.73161978 1-pi_0=3.4075e-01 139.40/t^2=1.3714e+00 ratio=0.2485
+      t=100.437    pi=(0.992514385,0.004612066,0.002873549) J=-1.48480896 1-pi_0=7.4856e-03 139.40/t^2=1.3819e-02 ratio=0.5417
+      t=1003.75    pi=(0.999900088,0.000067104,0.000032808) J=-1.49980778 1-pi_0=9.9912e-05 139.40/t^2=1.3836e-04 ratio=0.7221
+      t=10078.5    pi=(0.999998812,0.000000824,0.000000364) J=-1.49999776 1-pi_0=1.1884e-06 139.40/t^2=1.3724e-06 ratio=0.8660
+      t=100527     pi=(0.999999987,0.000000009,0.000000004) J=-1.49999998 1-pi_0=1.2990e-08 139.40/t^2=1.3794e-08 ratio=0.9417
+      t=1.00127e+06 pi=(1.000000000,0.000000000,0.000000000) J=-1.50000000 1-pi_0=1.3567e-10 139.40/t^2=1.3905e-10 ratio=0.9757
+      -> pi -> e_0 (the WORST vertex); 1-pi_0 ~ 139.40/t^2 (ratio -> 1)
+
+H5. multi-start: 300 random initial conditions, all integrated to t=3e4
+      limit vertices histogram: {0: 300}  (300 starts)
+      -> every start converges to e_0 in the numerics (not a proof).
+==============================================================================
+I.  P1-3: ||M-I||_2 for v_q iid uniform on S^{d-1}, M_qr=<v_q,v_r>
+    Vershynin HDP 4.6.1 gives ||M-I||_2 <= sqrt(K/d) + t  w.p. >= 1-2exp(-dt^2/2),
+    hence S psd (Gershgorin, Cor 14.3) as soon as d >= K/c_0^2  (up to constants).
+    K=5, threshold c_0=0.943:
+      d=  5 : median ||M-I|| = 1.381   90% = 1.892   (needs <= 0.943)
+      d= 10 : median ||M-I|| = 0.966   90% = 1.336   (needs <= 0.943)
+      d= 12 : median ||M-I|| = 0.847   90% = 1.181   (needs <= 0.943)
+      d= 20 : median ||M-I|| = 0.666   90% = 0.873   (needs <= 0.943)
+      d= 40 : median ||M-I|| = 0.475   90% = 0.633   (needs <= 0.943)
+      d=100 : median ||M-I|| = 0.296   90% = 0.397   (needs <= 0.943)
+    K=5, threshold c_0=0.600:
+      d=  5 : median ||M-I|| = 1.387   90% = 1.889   (needs <= 0.600)
+      d= 10 : median ||M-I|| = 0.943   90% = 1.268   (needs <= 0.600)
+      d= 12 : median ||M-I|| = 0.871   90% = 1.156   (needs <= 0.600)
+      d= 20 : median ||M-I|| = 0.672   90% = 0.910   (needs <= 0.600)
+      d= 40 : median ||M-I|| = 0.475   90% = 0.640   (needs <= 0.600)
+      d=100 : median ||M-I|| = 0.304   90% = 0.409   (needs <= 0.600)
+    K=10, threshold c_0=0.943:
+      d=  5 : median ||M-I|| = 2.845   90% = 3.600   (needs <= 0.943)
+      d= 10 : median ||M-I|| = 1.884   90% = 2.358   (needs <= 0.943)
+      d= 12 : median ||M-I|| = 1.691   90% = 2.147   (needs <= 0.943)
+      d= 20 : median ||M-I|| = 1.248   90% = 1.594   (needs <= 0.943)
+      d= 40 : median ||M-I|| = 0.860   90% = 1.093   (needs <= 0.943)
+      d=100 : median ||M-I|| = 0.517   90% = 0.639   (needs <= 0.943)
+    -> the empirical threshold is d ~ 12 for K=5 (as review-r3 measured), while
+       the round-2 display d >= 1+2(K-1)^2 kappa_0^2 (2 log K + log(2/delta))
+       demands d >= 885: the display is not the truth, the K/d bound is.
+==============================================================================
+J.  P1-4: Q = 0 does NOT imply E[g] = 0
+    120-deg pool, pi uniform, G=3.  Search mu in Delta_3 with Q(mu) = 0 and
+    then report ||sum_q mu_q v_q||.
+    review-r3's point: mu = (0.718224, 0.169066, 0.112711)
+    Q(mu) = -1.678e-07   (population value (1-1/G)Q = -1.118e-07)
+    ||sum_q mu_q v_q||_Euclid = 1.003541   (v_q are the pi-unit 120-deg triple)
+    ||E[g]||_pi = 1.288e-01 != 0  (so the policy keeps moving while J is stationary)
+    check ||v_q||_pi = 1:  [1.0, 1.0, 1.0]
+    (the coarse search of an earlier version of this script landed on a nearby
+     point mu=(0.3195,0.61725,0.06325) with Q=1.9e-8 and ||sum mu_q v_q||=0.277:
+     Q = 2.84e-08 , ||sum mu_q v_q|| = 0.831777)
+    -> Q = 0 while the drift is nonzero: only E[g] = 0 gives exact stagnation.
+    the round-3 text of report 1.3(c) and the abstract are corrected accordingly.

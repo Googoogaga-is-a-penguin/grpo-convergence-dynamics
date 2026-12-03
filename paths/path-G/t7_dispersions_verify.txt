@@ -1,0 +1,149 @@
+# Path G — Task 7: Admissible Dispersion Generalization
+
+## Part 1: Verify admissible dispersion properties
+
+### Property tests on random reward vectors (G=6)
+
+### std (δ=0):
+  s(R) = 2.9409
+  s(cR) = 14.7044, c·s(R) = 14.7044
+  Translation: ✓  Homogeneity: ✓  Evenness: ✓
+### std (δ=1e-3):
+  s(R) = 2.9409
+  s(cR) = 14.7044, c·s(R) = 14.7044
+  Translation: ✓  Homogeneity: ✗ FAILS  Evenness: ✓
+  **→ std (δ=1e-3) is NOT admissible (violates positive homogeneity)**
+### MAD:
+  s(R) = 2.8799
+  s(cR) = 14.3994, c·s(R) = 14.3994
+  Translation: ✓  Homogeneity: ✓  Evenness: ✓
+### range:
+  s(R) = 7.9472
+  s(cR) = 39.7360, c·s(R) = 39.7360
+  Translation: ✓  Homogeneity: ✓  Evenness: ✓
+### IQR:
+  s(R) = 4.8801
+  s(cR) = 24.4006, c·s(R) = 24.4006
+  Translation: ✓  Homogeneity: ✓  Evenness: ✓
+
+**Key finding:** std with δ>0 fails positive homogeneity:
+  s_δ(cR) = sqrt(c²·s(R)² + δ²) ≠ c·sqrt(s(R)² + δ²) = c·s_δ(R)
+Hence the cancellation proof does NOT apply to δ>0, only to δ=0.
+
+## Part 2: Verify s(R¹) = 10·s(R⁰) for the two-context example
+
+R⁰ = X (X_i ∈ {0,1}),  R¹ = 10(1-X)
+
+G=4, identity s(R¹) vs 10·s(R⁰):
+
+| dispersion | identity holds? | # violations (of 16) | max |s(R¹)/s(R⁰) - 10| |
+|---|:---:|---:|---:|
+| std (δ=0) | ✓ YES | 0 | 0 |
+| std (δ=1e-3) | ✗ NO | 16 | 9.00e-03 |
+| MAD | ✓ YES | 0 | 0 |
+| range | ✓ YES | 0 | 0 |
+| IQR | ✓ YES | 0 | 0 |
+
+## Part 3: Exact drift for each dispersion (two-context, δ=0 convention)
+
+| dispersion | G | p | drift₁ | drift₂ | max|drift| | zero? |
+|---:|---:|---:|---:|---:|:---:|
+| std (δ=0) | 3 | 0.3 | 1.734723e-17 | -3.469447e-18 | 1.73e-17 | ✓ |
+| std (δ=0) | 3 | 0.5 | 1.734723e-17 | -1.734723e-17 | 1.73e-17 | ✓ |
+| std (δ=0) | 3 | 0.7 | -1.734723e-18 | 3.469447e-18 | 3.47e-18 | ✓ |
+| std (δ=0) | 4 | 0.3 | -1.908196e-17 | 1.127570e-17 | 1.91e-17 | ✓ |
+| std (δ=0) | 4 | 0.5 | -1.734723e-17 | 1.734723e-17 | 1.73e-17 | ✓ |
+| std (δ=0) | 4 | 0.7 | -1.647987e-17 | 2.385245e-17 | 2.39e-17 | ✓ |
+| std (δ=0) | 6 | 0.3 | 2.862294e-17 | -3.122502e-17 | 3.12e-17 | ✓ |
+| std (δ=0) | 6 | 0.5 | 1.582935e-17 | -1.582935e-17 | 1.58e-17 | ✓ |
+| std (δ=0) | 6 | 0.7 | 1.219727e-17 | 4.119968e-18 | 1.22e-17 | ✓ |
+| std (δ=1e-3) | 3 | 0.3 | 3.307657e-07 | -3.307657e-07 | 3.31e-07 | ✗ (3.31e-07) |
+| std (δ=1e-3) | 3 | 0.5 | 3.937687e-07 | -3.937687e-07 | 3.94e-07 | ✗ (3.94e-07) |
+| std (δ=1e-3) | 3 | 0.7 | 3.307657e-07 | -3.307657e-07 | 3.31e-07 | ✗ (3.31e-07) |
+| std (δ=1e-3) | 4 | 0.3 | 4.094477e-07 | -4.094477e-07 | 4.09e-07 | ✗ (4.09e-07) |
+| std (δ=1e-3) | 4 | 0.5 | 4.714117e-07 | -4.714117e-07 | 4.71e-07 | ✗ (4.71e-07) |
+| std (δ=1e-3) | 4 | 0.7 | 4.094477e-07 | -4.094477e-07 | 4.09e-07 | ✗ (4.09e-07) |
+| std (δ=1e-3) | 6 | 0.3 | 5.008080e-07 | -5.008080e-07 | 5.01e-07 | ✗ (5.01e-07) |
+| std (δ=1e-3) | 6 | 0.5 | 5.253129e-07 | -5.253129e-07 | 5.25e-07 | ✗ (5.25e-07) |
+| std (δ=1e-3) | 6 | 0.7 | 5.008080e-07 | -5.008080e-07 | 5.01e-07 | ✗ (5.01e-07) |
+| MAD | 3 | 0.3 | 0.000000e+00 | 0.000000e+00 | 0.00e+00 | ✓ |
+| MAD | 3 | 0.5 | 0.000000e+00 | 0.000000e+00 | 0.00e+00 | ✓ |
+| MAD | 3 | 0.7 | 0.000000e+00 | 0.000000e+00 | 0.00e+00 | ✓ |
+| MAD | 4 | 0.3 | -3.469447e-18 | -2.602085e-18 | 3.47e-18 | ✓ |
+| MAD | 4 | 0.5 | 0.000000e+00 | 0.000000e+00 | 0.00e+00 | ✓ |
+| MAD | 4 | 0.7 | 1.301043e-18 | -1.734723e-18 | 1.73e-18 | ✓ |
+| MAD | 6 | 0.3 | 1.084202e-18 | -1.301043e-18 | 1.30e-18 | ✓ |
+| MAD | 6 | 0.5 | -2.168404e-19 | 2.168404e-19 | 2.17e-19 | ✓ |
+| MAD | 6 | 0.7 | 7.047314e-19 | -1.084202e-18 | 1.08e-18 | ✓ |
+| range | 3 | 0.3 | -5.204170e-18 | -8.673617e-19 | 5.20e-18 | ✓ |
+| range | 3 | 0.5 | 0.000000e+00 | 0.000000e+00 | 0.00e+00 | ✓ |
+| range | 3 | 0.7 | 1.301043e-18 | -1.734723e-18 | 1.73e-18 | ✓ |
+| range | 4 | 0.3 | -2.602085e-18 | -1.734723e-18 | 2.60e-18 | ✓ |
+| range | 4 | 0.5 | 0.000000e+00 | 0.000000e+00 | 0.00e+00 | ✓ |
+| range | 4 | 0.7 | 7.589415e-19 | -4.336809e-19 | 7.59e-19 | ✓ |
+| range | 6 | 0.3 | 4.336809e-18 | -4.987330e-18 | 4.99e-18 | ✓ |
+| range | 6 | 0.5 | -1.301043e-18 | 1.301043e-18 | 1.30e-18 | ✓ |
+| range | 6 | 0.7 | -2.710505e-19 | 1.154675e-17 | 1.15e-17 | ✓ |
+| IQR | 3 | 0.3 | -1.040834e-17 | -1.734723e-18 | 1.04e-17 | ✓ |
+| IQR | 3 | 0.5 | 0.000000e+00 | 0.000000e+00 | 0.00e+00 | ✓ |
+| IQR | 3 | 0.7 | 2.602085e-18 | -3.469447e-18 | 3.47e-18 | ✓ |
+| IQR | 4 | 0.3 | -1.040834e-17 | -6.938894e-18 | 1.04e-17 | ✓ |
+| IQR | 4 | 0.5 | 0.000000e+00 | 0.000000e+00 | 0.00e+00 | ✓ |
+| IQR | 4 | 0.7 | 1.301043e-18 | 0.000000e+00 | 1.30e-18 | ✓ |
+| IQR | 6 | 0.3 | 4.336809e-19 | -8.673617e-19 | 8.67e-19 | ✓ |
+| IQR | 6 | 0.5 | 0.000000e+00 | 0.000000e+00 | 0.00e+00 | ✓ |
+| IQR | 6 | 0.7 | 1.761829e-18 | -7.589415e-19 | 1.76e-18 | ✓ |
+
+### Summary
+- std (δ=0), MAD, range, IQR: ALL give exactly zero drift (machine precision). ✓
+- std (δ=1e-3): NON-ZERO drift (violates homogeneity, cancellation broken).
+
+## Part 4: Verify the proof step s(R¹) = 10·s(R⁰)
+
+R¹ = 10(1-X) where 1 is all-ones vector. For admissible s:
+
+s(R¹) = s(10(1-X))
+      = 10·s(1-X)               [positive homogeneity, c=10]
+      = 10·s(-(X-1))            [rewrite 1-X = -(X-1)]
+      = 10·s(X-1)               [evenness: s(-y)=s(y)]
+      = 10·s(X)                 [translation invariance: subtract 1]
+      = 10·s(R⁰)                [R⁰ = X]
+
+Properties used:
+  1. Positive homogeneity: s(cR) = c·s(R) for c>0
+  2. Evenness: s(-R) = s(R)
+  3. Translation invariance: s(R + c·1) = s(R)
+
+The proof is algebraically correct for any s satisfying (1)-(3).
+Symmetry (property 1 in the definition) is not actually needed for
+this identity, but is a natural requirement for a group-based
+dispersion where group members are exchangeable.
+
+**Key insight:** The cancellation relies on linear scaling s(cR)=c·s(R).
+ANY nonlinearity (like δ regularization) breaks this. For δ>0:
+  s_δ(R¹) = sqrt(100·s_X² + δ²) ≠ 10·sqrt(s_X² + δ²) = 10·s_δ(R⁰)
+  The ratio is s_δ(R¹)/s_δ(R⁰) = 10·sqrt(1 + δ²/(100s_X²)) / sqrt(1 + δ²/s_X²)
+  For δ≪s_X: roughly 10·(1 - 0.495δ²/s_X² + O(δ⁴)), not exactly 10.
+
+This explains the O(δ²) drift scaling: the δ² term from the ratio
+deviation propagates to the advantage and hence to the drift.
+
+## Part 5: Residual O(δ)/Ω(1/δ) check
+
+Grep results (excludes path-G.md and path-F.md audit notes):
+
+report.md:
+  L32: mentions '已修正为 O(δ²)' — this is the CORRECTION note ✓
+  No other O(δ)/Ω(1/δ) found in report.md ✓
+
+proof/08-multi-prompt.md:
+  L121-122: 'drift 按 δ² 缩放' and 'Ω(1/δ²) 步' — CORRECTED ✓
+  No O(δ)/Ω(1/δ) found in proof files ✓
+
+paths/path-F.md:
+  L88: Still has 'Ω(1/δ)' — this is a peer audit file, not the main paper.
+  Suggest updating path-F.md to reflect the δ² correction.
+
+**Verdict:** Main report and proof files have been corrected to O(δ²)/Ω(1/δ²).
+Only path-F.md (independent audit) still has the old notation.
+The report.md L32 explicitly acknowledges the correction.

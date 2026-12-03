@@ -1,0 +1,27 @@
+
+==============================================================================
+S1: Theorem 27.1 (FA Sample-Std 3/2->2 Degeneration, Moments & Frozen Manifold)
+==============================================================================
+  Setup: eps_0=2.197e-05, eps_1=3.600e-05, ||pi_0[:3]-pi_1[:3]||=1.674e-05
+  G=4: k=1 drift rel_err=4.931e-05, Var_S rel_err=1.531e-04, Var_P rel_err=8.623e-05, m3_S/eps^4=1660.623, m3_P/eps^(5/2)=94.954 [PASS]
+  G=6: k=1 drift rel_err=7.140e-05, Var_S rel_err=2.152e-04, Var_P rel_err=9.310e-05, m3_S/eps^4=1588.068, m3_P/eps^(5/2)=57.896 [PASS]
+  FA Frozen Submanifold (d=3, K=3, scales=(1,3,10), G=2,4,8): max ||E[g^(S)]|| = 1.883e-17 == 0 [PASS]
+
+==============================================================================
+S2: Theorem 27.2 (Feature-Preconditioned Sample-Std Basin & K=4 Outside (H))
+==============================================================================
+  4,000 random (K,G,mu,y,eps,E) trials exact F^(S) bound min(rhs - dot_eps) = 4.195e-09 >= 0 [PASS]
+  K=4 outside-(H) witness (mu=[0.36 0.22 0.21 0.21], ||E||_2=0.0600), G=4:
+    eps_1^samp=0.098584, from 0.98*eps1 -> t=5000: eps=5.92099e-04 in [2.24488e-04, 2.90762e-02] [PASS]
+    G= 8: eps_1^samp=0.034465 [PASS]
+    G=16: eps_1^samp=0.012467 [PASS]
+
+==============================================================================
+S3: Theorem 27.3 (Pathwise (H3'''), Linear-Logistic Reduction & Noise Floors)
+==============================================================================
+  5,000 random steps pathwise |Delta log eps_q| / (2 B_phi eta ||P g||_2) max = 0.744792 <= 1.0 [PASS]
+  d=4 linear-logistic exact reduction (eta_eff = eta*||phi||_P^2/2 = 0.185853): max err = 1.388e-17 [PASS]
+  FA K3_witness (P, G=8, eta=0.01): y1*=0.609085, Lambda_G=0.184532, K_G=0.084451
+    eps_step=2.480049, eps_cont=0.024800, eps_acc=8.377678e-05 [PASS]
+
+ALL R34 CHECKS PASSED (exit 0).

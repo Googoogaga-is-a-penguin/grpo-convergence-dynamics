@@ -1,0 +1,35 @@
+
+==============================================================================
+S1: Theorem 23.1 Exact Discrete KL & TV Enumeration
+==============================================================================
+  G= 2, gamma=0.100: KL_enum=4.05465108e-02 (closed=4.05465108e-02), TV=0.100000, LeCam N_min(err>=1/4)=11
+  G= 2, gamma=0.010: KL_enum=4.00053346e-04 (closed=4.00053346e-04), TV=0.010000, LeCam N_min(err>=1/4)=1249
+  G= 4, gamma=0.100: KL_enum=7.09563939e-02 (closed=7.09563939e-02), TV=0.175000, LeCam N_min(err>=1/4)=6
+  G= 4, gamma=0.010: KL_enum=7.00093356e-04 (closed=7.00093356e-04), TV=0.017500, LeCam N_min(err>=1/4)=714
+  G= 8, gamma=0.100: KL_enum=8.04594824e-02 (closed=8.04594824e-02), TV=0.198437, LeCam N_min(err>=1/4)=6
+  G= 8, gamma=0.010: KL_enum=7.93855859e-04 (closed=7.93855859e-04), TV=0.019844, LeCam N_min(err>=1/4)=629
+  G=16, gamma=0.100: KL_enum=8.10905469e-02 (closed=8.10905469e-02), TV=0.199994, LeCam N_min(err>=1/4)=6
+  G=16, gamma=0.010: KL_enum=8.00082275e-04 (closed=8.00082275e-04), TV=0.019999, LeCam N_min(err>=1/4)=624
+  Exact KL formula matches discrete enumeration to < 1e-14 across all (G, gamma) [PASS]
+
+==============================================================================
+S2: Bayes-Optimal Classifier Error: GRPO O(gamma^-2) vs Global-Std O(1)
+==============================================================================
+  gamma=0.10: GRPO N=   6 -> Bayes error=0.3132 >= LeCam LB=0.2543 | Global-std N=10 -> error=0.0005 [PASS]
+  gamma=0.05: GRPO N=  24 -> Bayes error=0.3083 >= LeCam LB=0.2556 | Global-std N=10 -> error=0.0003 [PASS]
+  gamma=0.02: GRPO N= 157 -> Bayes error=0.2953 >= LeCam LB=0.2503 | Global-std N=10 -> error=0.0008 [PASS]
+
+==============================================================================
+S3: Theorem 23.2 Smoothed Kernel KL & delta^{-2p} Scaling (p=1, p=2)
+==============================================================================
+  Kernel: Additive phi(u)=1/(1+u) (p=1):
+    delta=1e-01: ||m||=4.5494e-02, N_min(err>=1/4)=1.208e+02, N_min*delta^2=1.2079
+    delta=1e-02: ||m||=5.4484e-03, N_min(err>=1/4)=8.422e+03, N_min*delta^2=0.8422
+    delta=1e-03: ||m||=5.5562e-04, N_min(err>=1/4)=8.098e+05, N_min*delta^2=0.8098
+  Kernel: Quadratic phi(u)=1/sqrt(1+u^2) (p=2):
+    delta=1e-01: ||m||=5.9457e-03, N_min(err>=1/4)=7.072e+03, N_min*delta^4=0.7072
+    delta=1e-02: ||m||=6.1235e-05, N_min(err>=1/4)=6.667e+07, N_min*delta^4=0.6667
+    delta=1e-03: ||m||=6.1253e-07, N_min(err>=1/4)=6.663e+11, N_min*delta^4=0.6663
+  Verified N_min scales strictly as Theta(delta^{-2p}) for p=1 and p=2 [PASS]
+
+ALL R30 CHECKS PASSED (exit 0).

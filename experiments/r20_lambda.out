@@ -1,0 +1,27 @@
+==============================================================================
+A.  exact closed form of  Lambda_exact = -eps^{-3/2} dot eps   (sympy)
+    closed form minus the definition  = 0
+    max relative deviation (closed form vs definition, 9 points) = 1.71e-15
+------------------------------------------------------------------------------
+B.  the expansion at the corner  y_2 -> 0  (eps -> 0 first)
+    Lambda_{eps=0} expanded at y_2=0 : -75*y2**2/64 + 3*y2/4
+    dLambda/dy_2 at y_2=0 : 3/4 = 0.75    (review says 3/4)
+    Lambda(y_2=1/128) = 0.0057894    (review says 0.0057894)
+    d/dy_2 Lambda_exact(1/16,y_2)|_{y_2=0} = 0.72618438   (review says 0.72618)
+------------------------------------------------------------------------------
+C.  rationalised certificate   Lambda_exact = y_2 * (Lambda_exact/y_2)
+    Lambda_exact/y_2 = kappa_G (1-eps) sum_q mu_q poly_q / (D_q (P_q + Rt_q D_q))
+    (residue subtracted: Rt_q = 2 sqrt(1-eps) sgn Delta_{q,1}, sum mu_q Rt_q = 0)
+    poly_1 : degree 5 in y_2 , 6 terms ; value at (eps,y_2)=(0,0) = -28
+    poly_2 : degree 5 in y_2 , 6 terms ; value at (eps,y_2)=(0,0) = -16
+    poly_3 : degree 5 in y_2 , 6 terms ; value at (eps,y_2)=(0,0) = -1600
+    quotient identity, max relative deviation (20 points) = 2.69e-14
+    min over 4 x 32 boxes of  Lambda_exact/y_2  = 0.6559563738
+    at eps in [0.04688,0.06250], y_2 in [7.568e-03,7.812e-03]
+    => on the trap box  Lambda_exact >= c y_2 >= 0  with c = 0.655956,
+       hence  dot eps = -eps^{3/2} Lambda_exact <= -c eps^{3/2} y_2 <= 0  (equality only at y_2=0)
+==============================================================================
+  A exact closed form : True
+  B expansion         : True
+  C trap certificate  : True
+  (review-r10 said 3/4 = 0.75, Lambda(1/128) = 0.0057894, slope 0.72618)

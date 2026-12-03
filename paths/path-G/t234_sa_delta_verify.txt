@@ -1,0 +1,200 @@
+# Path G — Tasks 2-4: Global-std, SA constants, delta scaling
+
+## Task 2: Global-std Theorem 8.4 — drift = (1-1/G)(1/s_glob)∇J
+
+### 2.1 Verification by direct enumeration (two-context example)
+
+For s_glob = 1.0 (equivalent to unstandardized group-mean):
+| G | p | glob drift₁ | (1-1/G)∇J₁ | ratio |
+|---:|---:|---:|---:|---:|
+| 2 | 0.3 | -0.472500 | -0.472500 | 1.0000000000 |
+| 2 | 0.5 | -0.562500 | -0.562500 | 1.0000000000 |
+| 2 | 0.7 | -0.472500 | -0.472500 | 1.0000000000 |
+| 3 | 0.3 | -0.630000 | -0.630000 | 1.0000000000 |
+| 3 | 0.5 | -0.750000 | -0.750000 | 1.0000000000 |
+| 3 | 0.7 | -0.630000 | -0.630000 | 1.0000000000 |
+| 4 | 0.3 | -0.708750 | -0.708750 | 1.0000000000 |
+| 4 | 0.5 | -0.843750 | -0.843750 | 1.0000000000 |
+| 4 | 0.7 | -0.708750 | -0.708750 | 1.0000000000 |
+| 6 | 0.3 | -0.787500 | -0.787500 | 1.0000000000 |
+| 6 | 0.5 | -0.937500 | -0.937500 | 1.0000000000 |
+| 6 | 0.7 | -0.787500 | -0.787500 | 1.0000000000 |
+| 8 | 0.3 | -0.826875 | -0.826875 | 1.0000000000 |
+| 8 | 0.5 | -0.984375 | -0.984375 | 1.0000000000 |
+| 8 | 0.7 | -0.826875 | -0.826875 | 1.0000000000 |
+
+For s_glob = 5.0 (arbitrary positive constant):
+| G | p | glob drift₁ | (1-1/G)∇J₁ / 5 | ratio |
+|---:|---:|---:|---:|---:|
+| 2 | 0.3 | -0.094500 | -0.094500 | 1.0000000000 |
+| 2 | 0.5 | -0.112500 | -0.112500 | 1.0000000000 |
+| 2 | 0.7 | -0.094500 | -0.094500 | 1.0000000000 |
+| 4 | 0.3 | -0.141750 | -0.141750 | 1.0000000000 |
+| 4 | 0.5 | -0.168750 | -0.168750 | 1.0000000000 |
+| 4 | 0.7 | -0.141750 | -0.141750 | 1.0000000000 |
+| 8 | 0.3 | -0.165375 | -0.165375 | 1.0000000000 |
+| 8 | 0.5 | -0.196875 | -0.196875 | 1.0000000000 |
+| 8 | 0.7 | -0.165375 | -0.165375 | 1.0000000000 |
+
+**Verdict: Global-std drift formula is exact. ✓**
+
+### 2.2 Independence condition check
+
+The theorem requires s_glob to be INDEPENDENT of the current group.
+If s_glob depends on the current batch, the proof breaks:
+
+**Counterexample (batch-dependent s_glob):**
+Use the current batch's global std: s_batch = std of all R_{q,i} across all q,i.
+This reintroduces self-normalization bias because 1/s_batch is not independent
+of R_i and R̄. The group-mean identity requires w_i=1/s_glob to be constant when
+conditioning on τ_{-i}.
+
+Batch-dependent s_glob (using current batch's reward std):
+| G | p | batch-glob drift₁ | (1-1/G)∇J₁ | ratio |
+|---:|---:|---:|---:|---:|
+| 4 | 0.5 | -0.210609 | -0.843750 | 0.249611 |
+| 8 | 0.5 | -0.243113 | -0.984375 | 0.246972 |
+
+**Result:** Using batch-dependent s_glob introduces bias. The ratio deviates from 1.
+This confirms the report's warning (§4.4): DO NOT use current batch's std.
+**Verdict: Counterexample VALID but not a threat — it's a misuse of the algorithm.** ✓
+
+### 2.3 Pilot-estimated s_glob: expectation analysis
+
+If ŝ is an independent pilot estimate, then:
+E[g^glob_q | q, pilot] = (1-1/G)(1/ŝ)∇J_q
+E[g^glob_q | q] = (1-1/G) E_pilot[1/ŝ] ∇J_q
+
+The report writes drift = (1-1/G)(1/s_glob)∇J, which is only exact
+when s_glob is a deterministic constant. For random ŝ:
+E[1/ŝ] ≠ 1/E[ŝ] (Jensen's inequality).
+
+However, if |ŝ/s_glob - 1| ≤ δ_s with s_glob = E[ŝ], then:
+1/ŝ = 1/(s_glob(1+ε)) = (1/s_glob)(1 - ε + ε² - …)
+|1/ŝ - 1/s_glob| ≤ (δ_s/(1-δ_s))(1/s_glob)
+
+The §8.4 analysis with bounded relative error is correct,
+but the DRIFT formula E[g^glob] = (1-1/G)(1/s_glob)∇J with s_glob=E[ŝ]
+has an error of O(δ_s) in the step size, not in the direction.
+**Verdict: Formula is approximate for pilot estimates, exact for fixed s_glob. ✓**
+
+## Task 3: SA Theorem 8.5 — finite-step bound
+
+### 3.1 Constants check
+
+Theorem 8.5 (global-std) uses Theorem 3.2 with B=0:
+κ = (1-1/G)/s_glob
+κ_min = κ_max = κ (deterministic s_glob)
+
+Step size condition: η ≤ 1/(3Lκ)
+
+Bound: (1/N) Σ E||∇J||² ≤ 4(J_max-J₀)/(Nηκ) + 6Lησ²/κ
+
+With η = 1/√N (asymptotically):
+= 4(J_max-J₀)/(κ√N) + 6Lσ²/(κ√N) = O(1/√N)
+
+**No 1/G² floor** because B=0. The factor G enters only through κ=(1-1/G)/s_glob.
+**Verdict: O(1/√N) rate is correct, no 1/G² floor. ✓**
+
+### 3.2 Noise second moment bound (σ²)
+
+For global-std with constant s_glob:
+g^glob_q = (1/G) Σ_i (R_i - R̄)/s_glob · S_i
+
+|R_i - R̄| ≤ R_max (by triangle inequality, all rewards in [0,R_max])
+|S_i| ≤ H·B_s (by A2)
+
+Therefore |g^glob_q| ≤ R_max·H·B_s / s_glob =: G_max
+And σ² ≤ 4 G_max² (bounded variance).
+
+Constraint: s_glob must be bounded away from 0. If s_glob → 0,
+κ → ∞, step size condition η ≤ 1/(3Lκ) fails.
+This is a practical concern, not a theoretical flaw.
+**Verdict: Noise bounds valid under s_glob ≥ ε > 0. ✓**
+
+### 3.3 Pilot error O(δ_s²) derivation check
+
+The report (§8.4) claims: if |ŝ/s_true - 1| ≤ δ_s < 1, then
+finite-step bound becomes O(1/√N + δ_s²).
+
+Derivation check:
+ŝ = s_true(1+ε), |ε| ≤ δ_s
+1/ŝ = 1/(s_true(1+ε)) = (1/s_true)(1 - ε + ε² - ε³ + …)
+E[1/ŝ] = (1/s_true)(1 - E[ε] + E[ε²] - …)
+
+The drift error from pilot estimation:
+E[g^glob] = (1-1/G)E[1/ŝ]∇J
+        = (1-1/G)(1/s_true)(1 + O(δ_s))∇J
+
+In the SA analysis with bias B̃ = O(δ_s)||∇J||:
+The squared gradient bound has a B̃² term: (B̃/κ_min)² = O(δ_s²)||∇J||²
+So the average squared gradient bound is O(1/√N + δ_s²). ✓
+
+If pilot size M with bounded variance, then δ_s = O(1/√M) →
+bound becomes O(1/√N + 1/M). ✓
+
+**Verdict: O(δ_s²) derivation is correct. ✓**
+
+## Task 4: Delta scaling of standard per-prompt-std drift
+
+### 4.1 Numerical scaling of std drift with δ
+
+| δ | std drift₁ (G=4) | std drift₁ (G=6) | drift/δ | drift/δ² |
+|---:|---:|---:|---:|---:|
+| 0e+00 | 1.735e-17 | -1.236e-17 | nan | nan |
+| 1e-08 | -3.296e-17 | -7.481e-17 | 7.481e-09 | 7.481e-01 |
+| 1e-06 | -4.714e-13 | -5.254e-13 | 5.254e-07 | 5.254e-01 |
+| 1e-04 | -4.714e-09 | -5.253e-09 | 5.253e-05 | 5.253e-01 |
+| 1e-03 | -4.714e-07 | -5.253e-07 | 5.253e-04 | 5.253e-01 |
+| 1e-02 | -4.712e-05 | -5.251e-05 | 5.251e-03 | 5.251e-01 |
+
+### 4.2 O(δ) or O(δ²)?
+
+The report claims 'drift 为 O(δ)'. The Taylor expansion:
+
+For action sequence with s_X > 0 (non-degenerate):
+Â₀,i + Â₁,i = (X_i - X̄)[1/√(s_X² + δ²) - 10/√(100s_X² + δ²)]
+
+Taylor in δ: 1/√(s²+δ²) ≈ 1/s - δ²/(2s³) + O(δ⁴)
+              1/√(s² + δ²/100) ≈ 1/s - δ²/(200s³) + O(δ⁴)
+Difference ≈ -δ²(1/2 - 1/200)/s³ + O(δ⁴) = -0.495 δ²/s³ + O(δ⁴)
+
+For s_X = 0 (all actions equal): Â = 0/δ = 0 by convention. Cancellation perfect.
+
+**Log-log slope (G=6, p=0.5): drift ∝ δ^1.991**
+
+**Verdict: The scaling is O(δ²), NOT O(δ) as claimed in the report!**
+This is a GENUINE ALGEBRAIC ERROR in the report.
+
+The claim 'drift 为 O(δ)' appears in:
+  - report.md line 14: 'δ>0 时 drift 为 O(δ)'
+  - report.md line 122: '标准 drift 为 O(δ)'
+  - report.md line 187: 'drift 为 O(δ)'
+  - proof/08-multi-prompt.md line 113: 'drift 为 O(δ)'
+  - proof/07-main-theorem.md line 207: 'O(δ)（δ>0）'
+
+Impact on 'Ω(1/δ) 步' claim:
+  If drift is O(δ²), moving O(1) distance requires Ω(1/δ²) steps, not Ω(1/δ).
+  However, this only makes the separation STRONGER (slower convergence for
+  standard GRPO, so the advantage of global-std is even larger).
+  The claim of 'separation' is still correct, but the scaling exponent is wrong.
+
+### 4.3 'Ω(1/δ) steps' claim analysis
+
+The report claims (e.g., report.md §5):
+  'δ>0 时标准 drift 为 O(δ)，移动常数量需要 Ω(1/δ) 步'
+
+Let drift magnitude = c·δ^α where α ≈ 2 (empirically).
+To move O(1) in parameter space: need steps ∝ 1/(c·δ^α) = Ω(δ^{-α}).
+For α=2: need Ω(1/δ²) steps.
+For α=1 (report's claim): need Ω(1/δ) steps.
+
+With empirical α ≈ 2.0: need Ω(1/δ^2.0) steps.
+
+The QUALITATIVE claim ('standard GRPO needs many more steps than global-std'
+for small δ) is CORRECT regardless of the exact exponent.
+The QUANTITATIVE claim 'Ω(1/δ)' is OFF by a factor of 1/δ if α=2.
+
+Note: the experimental results in cancellation_results.md confirm O(δ²):
+δ=1e-3 → drift=5.3e-7, δ=1e-2 → drift=5.3e-5. Ratio=0.01 = (δ ratio)^2.
+The authors' own data contradicts their O(δ) claim!
